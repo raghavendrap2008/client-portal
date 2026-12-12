@@ -2,7 +2,10 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 import { useState } from "react";
+import { Mark } from "@/components/top-bar";
+import { WEBSITE_STEPS } from "@/lib/steps";
 
+// Layout follows 21st.dev "Magic Link Sign In" (shadcn/auth-6): icon, eyebrow, heading, one field, one button.
 export default function Login() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -20,22 +23,57 @@ export default function Login() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Sign in to your portal</h1>
-      {state === "sent" ? (
-        <p className="text-stone-700">Check your email. We sent a sign-in link to <b>{email}</b>. Open it on this device.</p>
-      ) : (
-        <form onSubmit={send} className="flex flex-col gap-3">
-          <label htmlFor="email" className="text-sm font-medium">Your email</label>
-          <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-            className="h-12 rounded-lg border border-stone-300 bg-white px-4 text-base outline-none focus:border-stone-900" />
-          <button disabled={state === "sending"} className="btn-primary h-12">
-            {state === "sending" ? "Sending…" : "Email me a sign-in link"}
-          </button>
-          {state === "error" && <p role="alert" className="text-sm text-red-700">{error}</p>}
-          <p className="text-sm text-stone-500">No password needed. The link works once.</p>
-        </form>
-      )}
-    </main>
+    <div className="grid flex-1 lg:grid-cols-2">
+      <aside className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="flex items-center gap-2.5 font-semibold"><span className="rounded-lg ring-1 ring-white/20"><Mark /></span>Client Portal</div>
+        <div className="rise max-w-sm rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10" aria-hidden>
+          <p className="eyebrow !text-stone-400">Your website</p>
+          <ol className="relative mt-5 ml-3.5">
+            <span className="absolute inset-y-2 left-0 border-l border-dashed border-white/20" />
+            {WEBSITE_STEPS.map((t, i) => (
+              <li key={t} className="relative pb-5 pl-7 last:pb-0">
+                <span className={`absolute left-px flex size-7 -translate-x-1/2 items-center justify-center rounded-full text-xs font-semibold ring-4 ring-ink ${
+                  i < 2 ? "bg-done" : i === 2 ? "breathe bg-doing" : "bg-white/10 text-stone-400"}`}>
+                  {i < 2 ? "✓" : i + 1}
+                </span>
+                <span className={i > 2 ? "text-stone-400" : ""}>{t}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="font-display text-3xl leading-tight">Your website and business setup,<br /><span className="text-stone-400">step by step, in one place.</span></p>
+      </aside>
+
+      <main className="flex flex-col items-center justify-center px-6 py-16">
+        <div className="rise w-full max-w-sm">
+          <div className="lg:hidden"><Mark /></div>
+          {state === "sent" ? (
+            <div className="mt-8 lg:mt-0" role="status">
+              <span className="grid size-12 place-items-center rounded-full bg-done/10 text-done" aria-hidden>
+                <svg viewBox="0 0 10 10" fill="none" className="size-5"><path d="M1.5 5.2 4 7.6 8.5 2.4" className="check-draw" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </span>
+              <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight">Check your email</h1>
+              <p className="mt-3 leading-relaxed text-muted">We sent a sign-in link to <b className="text-ink">{email}</b>. Open it on this device.</p>
+              <button onClick={() => setState("idle")} className="link mt-6 text-sm">Use a different email</button>
+            </div>
+          ) : (
+            <>
+              <p className="eyebrow mt-8 lg:mt-0">Passwordless</p>
+              <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight">Sign in to your portal</h1>
+              <p className="mt-3 text-muted">We will email you a link. No password to remember.</p>
+              <form onSubmit={send} className="mt-8 flex flex-col gap-3">
+                <label htmlFor="email" className="text-sm font-medium">Email</label>
+                <input id="email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="input" />
+                <button disabled={state === "sending"} className="btn-primary h-12">
+                  {state === "sending" ? "Sending…" : "Email me a sign-in link"}
+                </button>
+                {state === "error" && <p role="alert" className="text-sm text-red-700">{error}</p>}
+                <p className="text-center text-sm text-muted">The link works once and expires after an hour.</p>
+              </form>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }

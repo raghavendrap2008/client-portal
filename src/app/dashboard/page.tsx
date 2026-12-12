@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/supabase";
 import type { Project, Step, Update } from "@/lib/steps";
-import { ProjectHeader, StepList, Updates } from "@/components/project-view";
+import { Checklist, ProjectHeader, Timeline, Updates } from "@/components/project-view";
 import { TopBar } from "@/components/top-bar";
 
 export default async function Dashboard() {
@@ -13,7 +13,10 @@ export default async function Dashboard() {
       <TopBar email={user.email ?? ""} admin={isAdmin} />
       <main className="wrap flex flex-col gap-10 py-10">
         {!projects?.length && (
-          <p className="card text-stone-700">No project is linked to {user.email} yet. We will add yours shortly.</p>
+          <div className="card rise mx-auto mt-10 max-w-md text-center">
+            <h1 className="font-display text-2xl font-semibold">Welcome</h1>
+            <p className="mt-2 text-muted">No project is linked to {user.email} yet. We will add yours shortly.</p>
+          </div>
         )}
         {(projects as Project[] | null)?.map((p) => <ClientProject key={p.id} p={p} db={db} />)}
       </main>
@@ -29,10 +32,10 @@ async function ClientProject({ p, db }: { p: Project; db: Awaited<ReturnType<typ
   const all = (steps ?? []) as Step[];
   return (
     <article className="flex flex-col gap-6">
-      <ProjectHeader p={p} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <StepList title="Your website" steps={all.filter((s) => s.kind === "website")} />
-        <StepList title="Your business setup" steps={all.filter((s) => s.kind === "business")} />
+      <ProjectHeader p={p} steps={all} />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Timeline title="Your website" steps={all.filter((s) => s.kind === "website")} />
+        <Checklist title="Your business setup" steps={all.filter((s) => s.kind === "business")} />
       </div>
       <Updates updates={(updates ?? []) as Update[]} />
     </article>
