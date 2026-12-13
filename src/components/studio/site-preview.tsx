@@ -24,7 +24,8 @@ export function SitePreview({ o, device = "desktop", still }: { o: Order; device
   const words = (o.industry.trim() || "Loved by locals").split(" ");
   const last = words.pop();
   const sub = [o.city.trim(), o.customers.trim()].filter(Boolean).join(" · ") || "One clear line on why people choose you.";
-  const domain = (o.domain.trim() && !/need/i.test(o.domain) ? o.domain.trim() : `${name.toLowerCase().replace(/[^a-z0-9]+/g, "")}.com`).replace(/^https?:\/\//, "");
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "") || "yourbusiness"; // names in other scripts have no latin letters
+  const domain = (o.domain.trim() && !/need/i.test(o.domain) ? o.domain.trim() : `${slug}.com`).replace(/^https?:\/\//, "");
   const has = (id: string) => o.features.includes(id);
   const socials = SOCIAL.filter(has);
   const links = o.pages.filter((x) => x !== "Home").slice(0, 3);

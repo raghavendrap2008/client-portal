@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { SitePreview } from "./site-preview";
-import { EMPTY_ORDER, SERVICES, THEMES, type Order } from "@/lib/studio";
+import { EMPTY_ORDER, SERVICES, THEMES, cleanOrder, type Order } from "@/lib/studio";
 
 const KEY = "rs-order-v1";
 const LOOKS: [theme: string, hero: string][] = [
@@ -73,7 +73,7 @@ export function Resume() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      const saved = raw ? { ...EMPTY_ORDER, ...JSON.parse(raw) } as Order : null;
+      const saved = raw ? cleanOrder(JSON.parse(raw)) : null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable in the browser
       if (saved && (saved.service || saved.business.trim())) setO(saved);
     } catch {}

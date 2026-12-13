@@ -154,7 +154,8 @@ export function Builder({ initialService, initialBusiness, initialTheme }: { ini
               <a href="/start">Open my own brief</a>
             </div>
           )}
-          <div className="b-step" data-dir={dir} key={step}>
+          {/* A form so Enter in a text field moves on, like any form would */}
+          <form className="b-step" data-dir={dir} key={step} onSubmit={(e) => { e.preventDefault(); if (canNext && step < 7) go(step + 1); }}>
             {step === 0 && <ServiceStep o={o} set={set} />}
             {step === 1 && <BusinessStep o={o} set={set} />}
             {step === 2 && <DesignStep o={o} set={set} />}
@@ -163,7 +164,8 @@ export function Builder({ initialService, initialBusiness, initialTheme }: { ini
             {step === 5 && <FeatureStep o={o} set={set} />}
             {step === 6 && <DetailStep o={o} set={set} />}
             {step === 7 && <SendStep o={o} reset={() => { setO(EMPTY_ORDER); go(0); }} />}
-          </div>
+            <button type="submit" className="sr-only" tabIndex={-1} aria-hidden>Next</button>
+          </form>
         </main>
 
         <aside className="b-aside"><Summary o={o} peek={peek} go={go} open={() => setPv(true)} /></aside>
