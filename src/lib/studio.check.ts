@@ -1,6 +1,6 @@
 // Run: node --experimental-strip-types src/lib/studio.check.ts
 import assert from "node:assert";
-import { buildPrompt, EMPTY_ORDER, THEMES, waLink } from "./studio.ts";
+import { buildPrompt, cleanOrder, EMPTY_ORDER, THEMES, waLink } from "./studio.ts";
 
 assert.equal(THEMES.length, 180);
 assert.equal(new Set(THEMES.map((t) => t.id)).size, 180, "theme ids are unique");
@@ -10,4 +10,18 @@ assert.match(p, /Theme: Midnight Gold Editorial - background #0b0b0e/);
 assert.match(p, /- Instagram: @ravisalon/);
 assert.doesNotMatch(p, /\n\n\n/);
 assert.ok(waLink(p).startsWith("https://wa.me/919845451199?text="));
+
+// Orders from links are untrusted: garbage becomes a valid empty order, good values survive.
+assert.deepEqual(cleanOrder(null), { ...EMPTY_ORDER });
+assert.deepEqual(cleanOrder("<script>"), { ...EMPTY_ORDER });
+const bad = cleanOrder({ service: "hack", theme: "nope", features: "wa-float", extras: [1, "seo", "seo", "x"], sliders: { density: 900, tone: 20 }, business: "x".repeat(999), answers: { instagram: 5, map: "MG Road" } });
+assert.equal(bad.service, ""); assert.equal(bad.theme, "");
+assert.deepEqual(bad.features, EMPTY_ORDER.features);
+assert.deepEqual(bad.extras, ["seo"]);
+assert.deepEqual(bad.sliders, { density: 50, energy: 50, era: 50, tone: 20 });
+assert.equal(bad.business.length, 120);
+assert.deepEqual(bad.answers, { map: "MG Road" });
+const good = { ...EMPTY_ORDER, service: "store", theme: THEMES[5].id, backups: [THEMES[1].id], vibes: ["Calm"], love: ["#ffffff"], answers: { instagram: "@a" }, features: ["instagram"] };
+assert.deepEqual(cleanOrder(JSON.parse(JSON.stringify(good))), good);
+assert.match(buildPrompt(good, "https://x.test/start#b=abc"), /## See it live\nOpen the client's exact choices, with the live preview: https:\/\/x.test\/start#b=abc/);
 console.log("ok", p.length, "chars");

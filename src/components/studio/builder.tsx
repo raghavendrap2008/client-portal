@@ -6,7 +6,7 @@ import { ThemePreview } from "./theme-preview";
 import { SitePreview } from "./site-preview";
 import {
   ALL_FEATURES, EMPTY_ORDER, EXTRAS, FEATURE_GROUPS, GOALS, HEROES, MOTION, OWNER, PAGES, SERVICES, SLIDERS, STRUCTURES, SWATCHES,
-  THEME_FILTERS, THEMES, VIBES, buildPrompt, waLink, type Layout, type Order,
+  THEME_FILTERS, THEMES, VIBES, buildPrompt, cleanOrder, waLink, type Layout, type Order,
 } from "@/lib/studio";
 
 const STEPS = ["Service", "Business", "Design", "Layout", "Taste", "Features", "Details", "Send"];
@@ -32,6 +32,20 @@ export function ripple(e: MouseEvent<HTMLElement>) {
   el.style.setProperty("--rx", `${(e.clientX || r.left + r.width / 2) - r.left}px`);
   el.style.setProperty("--ry", `${(e.clientY || r.top + r.height / 2) - r.top}px`);
   el.removeAttribute("data-rip"); void el.offsetWidth; el.setAttribute("data-rip", "");
+}
+
+/** An order packed into a short link: only what differs from a new order, deflated, base64url. */
+async function pack(o: Order) {
+  const diff = Object.fromEntries(Object.entries(o).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(EMPTY_ORDER[k as keyof Order])));
+  const z = new Blob([JSON.stringify(diff)]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const bytes = new Uint8Array(await new Response(z).arrayBuffer());
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function unpack(code: string): Promise<Order> {
+  if (code.length > 4000) throw new Error("too long");
+  const bytes = Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const z = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return cleanOrder(JSON.parse(await new Response(z).text()));
 }
 
 /** Hovering a theme or layout shows it in the live preview before it is chosen (mouse only). */
@@ -80,13 +94,14 @@ export function Builder({ initialService, initialBusiness, initialTheme }: { ini
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
   const [ready, setReady] = useState(false);
+  const [shared, setShared] = useState(false);
   const [pv, setPv] = useState(false);
   const [peek, setPeek] = useState<Partial<Order> | null>(null);
 
   // Restore a half-finished order; a service picked on the home page wins.
   useEffect(() => {
     let saved: Order = EMPTY_ORDER;
-    try { const raw = localStorage.getItem(KEY); if (raw) saved = { ...EMPTY_ORDER, ...JSON.parse(raw) }; } catch {}
+    try { const raw = localStorage.getItem(KEY); if (raw) saved = cleanOrder(JSON.parse(raw)); } catch {}
     if (initialService) {
       if (SERVICES.some((s) => s.id === initialService)) saved = { ...saved, service: initialService };
       else if (EXTRAS.some((s) => s.id === initialService) && !saved.extras.includes(initialService)) saved = { ...saved, extras: [...saved.extras, initialService] };
@@ -95,8 +110,12 @@ export function Builder({ initialService, initialBusiness, initialTheme }: { ini
     if (initialTheme && THEMES.some((t) => t.id === initialTheme)) saved = { ...saved, theme: initialTheme, backups: saved.backups.filter((x) => x !== initialTheme) };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading localStorage has to wait for the browser
     setO(saved); setReady(true);
+    // A brief opened from its link (#b=...): show it, but never save over this browser's own brief.
+    if (location.hash.startsWith("#b=")) {
+      unpack(location.hash.slice(3)).then((x) => { setShared(true); setO(x); setStep(7); }).catch(() => {});
+    }
   }, [initialService, initialBusiness, initialTheme]);
-  useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(o)); }, [o, ready]);
+  useEffect(() => { if (ready && !shared) localStorage.setItem(KEY, JSON.stringify(o)); }, [o, ready, shared]);
 
   const set = <K extends keyof Order>(k: K, v: Order[K]) => setO((p) => ({ ...p, [k]: v }));
   const go = (n: number) => { setPeek(null); setDir(n < step ? "back" : "fwd"); setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -129,6 +148,12 @@ export function Builder({ initialService, initialBusiness, initialTheme }: { ini
         </nav>
 
         <main className="b-main">
+          {shared && (
+            <div className="b-shared" role="status">
+              <Icon name="lock" /><span>You are looking at a brief opened from its link. Changes here are not saved.</span>
+              <a href="/start">Open my own brief</a>
+            </div>
+          )}
           <div className="b-step" data-dir={dir} key={step}>
             {step === 0 && <ServiceStep o={o} set={set} />}
             {step === 1 && <BusinessStep o={o} set={set} />}
@@ -429,7 +454,13 @@ function DetailStep({ o, set }: StepProps) {
 }
 
 function SendStep({ o, reset }: { o: Order; reset: () => void }) {
-  const text = useMemo(() => buildPrompt(o), [o]);
+  const [link, setLink] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    pack(o).then((c) => { if (live) setLink(`${location.origin}/start#b=${c}`); }).catch(() => {});
+    return () => { live = false; };
+  }, [o]);
+  const text = useMemo(() => buildPrompt(o, link), [o, link]);
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
   const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} };

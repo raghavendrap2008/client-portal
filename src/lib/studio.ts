@@ -257,11 +257,44 @@ export const EMPTY_ORDER: Order = {
 };
 
 const byId = <T extends { id: string }>(list: T[], id: string) => list.find((x) => x.id === id);
+
+/** Anything from a link or old storage, made into a valid order: known ids only, short strings, right types. */
+export function cleanOrder(x: unknown): Order {
+  const r = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+  const str = (k: string, max = 300) => (typeof r[k] === "string" ? (r[k] as string).slice(0, max) : "");
+  const oneOf = (k: string, ok: string[]) => (typeof r[k] === "string" && ok.includes(r[k] as string) ? (r[k] as string) : "");
+  const list = (k: string, ok: string[], max = 50) => (Array.isArray(r[k]) ? [...new Set((r[k] as unknown[]).filter((v): v is string => typeof v === "string" && ok.includes(v)))].slice(0, max) : null);
+  const ids = <T extends { id: string }>(l: T[]) => l.map((v) => v.id);
+  const themeIds = THEMES.map((t) => t.id);
+  const sl = (r.sliders && typeof r.sliders === "object" ? r.sliders : {}) as Record<string, unknown>;
+  const ans = (r.answers && typeof r.answers === "object" ? r.answers : {}) as Record<string, unknown>;
+  return {
+    service: oneOf("service", ids(SERVICES)),
+    extras: list("extras", ids(EXTRAS)) ?? [],
+    business: str("business", 120), industry: str("industry", 160), city: str("city", 120), customers: str("customers", 200),
+    goals: list("goals", GOALS) ?? [],
+    pages: list("pages", PAGES) ?? EMPTY_ORDER.pages,
+    theme: oneOf("theme", themeIds),
+    backups: list("backups", themeIds, 3) ?? [],
+    hero: oneOf("hero", ids(HEROES)),
+    structure: oneOf("structure", ids(STRUCTURES)),
+    motion: oneOf("motion", ids(MOTION)) || EMPTY_ORDER.motion,
+    sliders: Object.fromEntries(SLIDERS.map((s) => [s.id, typeof sl[s.id] === "number" && sl[s.id] as number >= 0 && sl[s.id] as number <= 100 ? Math.round(sl[s.id] as number) : 50])),
+    vibes: list("vibes", VIBES) ?? [],
+    love: list("love", SWATCHES) ?? [],
+    avoid: list("avoid", SWATCHES) ?? [],
+    references: str("references", 500), dislikes: str("dislikes", 500), notes: str("notes", 2000),
+    features: list("features", ALL_FEATURES.map((f) => f.id)) ?? EMPTY_ORDER.features,
+    answers: Object.fromEntries(ALL_FEATURES.filter((f) => f.ask && typeof ans[f.id] === "string").map((f) => [f.id, (ans[f.id] as string).slice(0, 200)])),
+    logo: str("logo", 80), photos: str("photos", 80), domain: str("domain", 120), deadline: str("deadline", 80), budget: str("budget", 80),
+    name: str("name", 120), phone: str("phone", 40),
+  };
+}
 const lean = (v: number, left: string, right: string) =>
   v < 40 ? `leans ${left} (${100 - v}%)` : v > 60 ? `leans ${right} (${v}%)` : "balanced";
 
 /** The brief sent to WhatsApp, written to be pasted to Claude as a build prompt. */
-export function buildPrompt(o: Order): string {
+export function buildPrompt(o: Order, link?: string): string {
   const svc = byId(SERVICES, o.service);
   const theme = THEMES.find((t) => t.id === o.theme);
   const hero = byId(HEROES, o.hero);
@@ -326,6 +359,9 @@ export function buildPrompt(o: Order): string {
     lines("Deadline", o.deadline),
     lines("Budget", o.budget),
     "",
+    link ? "## See it live" : null,
+    link ? `Open the client's exact choices, with the live preview: ${link}` : null,
+    link ? "" : null,
     "## Rules",
     "- Mobile first; check it at phone and desktop widths.",
     "- Real content only: no fake reviews, ratings or numbers.",
