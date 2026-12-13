@@ -5,16 +5,27 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase";
 import { BUSINESS_STEPS, WEBSITE_STEPS } from "@/lib/steps";
 
-const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+// Admin-only, but still checked: these values end up in the database and on clients' pages.
+const text = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const id = (f: FormData, k: string) => { const v = text(f, k); if (!UUID.test(v)) throw new Error("Bad id."); return v; };
+/** Only http(s) links are saved, so a link can never run script (e.g. javascript:). */
+function siteUrl(raw: string) {
+  if (!raw) return null;
+  try {
+    const u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    if (u.protocol !== "https:" && u.protocol !== "http:") throw 0;
+    return u.toString();
+  } catch { throw new Error("Website must be a normal web address."); }
+}
 
 export async function createProject(f: FormData) {
   const { db } = await requireAdmin();
-  const client_email = text(f, "client_email").toLowerCase();
-  const client_name = text(f, "client_name");
-  const business = text(f, "business");
-  const url = text(f, "site_url");
-  if (!client_email.includes("@") || !client_name || !business) throw new Error("Name, business and a valid email are required.");
-  const site_url = url && !/^https?:\/\//.test(url) ? `https://${url}` : url || null;
+  const client_email = text(f, "client_email", 254).toLowerCase();
+  const client_name = text(f, "client_name", 120);
+  const business = text(f, "business", 160);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(client_email) || !client_name || !business) throw new Error("Name, business and a valid email are required.");
+  const site_url = siteUrl(text(f, "site_url"));
 
   const { data, error } = await db.from("projects").insert({ client_email, client_name, business, site_url }).select("id").single();
   if (error) throw new Error(error.message);
@@ -31,25 +42,25 @@ export async function setStatus(f: FormData) {
   const { db } = await requireAdmin();
   const status = text(f, "status");
   if (!["todo", "doing", "done"].includes(status)) throw new Error("Unknown status.");
-  const { error } = await db.from("steps").update({ status }).eq("id", text(f, "id"));
+  const { error } = await db.from("steps").update({ status }).eq("id", id(f, "id"));
   if (error) throw new Error(error.message);
-  revalidatePath(`/admin/${text(f, "project")}`);
+  revalidatePath(`/admin/${id(f, "project")}`);
 }
 
 export async function addUpdate(f: FormData) {
   const { db } = await requireAdmin();
-  const body = text(f, "body");
+  const body = text(f, "body", 4000);
   if (!body) return;
-  const { error } = await db.from("updates").insert({ project_id: text(f, "project"), body });
+  const project = id(f, "project");
+  const { error } = await db.from("updates").insert({ project_id: project, body });
   if (error) throw new Error(error.message);
-  revalidatePath(`/admin/${text(f, "project")}`);
+  revalidatePath(`/admin/${project}`);
 }
 
 export async function saveSite(f: FormData) {
   const { db } = await requireAdmin();
-  const url = text(f, "site_url");
-  const site_url = url && !/^https?:\/\//.test(url) ? `https://${url}` : url || null;
-  const { error } = await db.from("projects").update({ site_url }).eq("id", text(f, "project"));
+  const project = id(f, "project");
+  const { error } = await db.from("projects").update({ site_url: siteUrl(text(f, "site_url")) }).eq("id", project);
   if (error) throw new Error(error.message);
-  revalidatePath(`/admin/${text(f, "project")}`);
+  revalidatePath(`/admin/${project}`);
 }

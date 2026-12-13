@@ -6,7 +6,7 @@ export async function GET(req: NextRequest) {
   if (code) {
     const db = await supabase();
     const { error } = await db.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL("/", req.url));
+    if (!error) return NextResponse.redirect(new URL("/portal", req.url));
   }
   return NextResponse.redirect(new URL("/login?expired=1", req.url));
 }
