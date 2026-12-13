@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ViewTransition, startTransition, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { ViewTransition, createContext, startTransition, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 import { ThemePreview } from "./theme-preview";
 import { SitePreview } from "./site-preview";
@@ -34,6 +34,17 @@ export function ripple(e: MouseEvent<HTMLElement>) {
   el.removeAttribute("data-rip"); void el.offsetWidth; el.setAttribute("data-rip", "");
 }
 
+/** Hovering a theme or layout shows it in the live preview before it is chosen (mouse only). */
+const Peek = createContext<(p: Partial<Order> | null) => void>(() => {});
+function usePeek(p?: Partial<Order>) {
+  const peek = useContext(Peek);
+  if (!p) return {};
+  return {
+    onPointerEnter: (e: { pointerType: string }) => { if (e.pointerType === "mouse") peek(p); },
+    onPointerLeave: () => peek(null),
+  };
+}
+
 /** How complete the brief is, and the most useful thing to add next. */
 const CHECKS: [number, (o: Order) => boolean, number, string][] = [
   [10, (o) => !!o.service, 0, "Pick a service"],
@@ -64,12 +75,13 @@ export function strength(o: Order) {
   return { pct, tip: next?.[3], step: next?.[2] };
 }
 
-export function Builder({ initialService, initialBusiness }: { initialService?: string; initialBusiness?: string }) {
+export function Builder({ initialService, initialBusiness, initialTheme }: { initialService?: string; initialBusiness?: string; initialTheme?: string }) {
   const [o, setO] = useState<Order>(EMPTY_ORDER);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
   const [ready, setReady] = useState(false);
   const [pv, setPv] = useState(false);
+  const [peek, setPeek] = useState<Partial<Order> | null>(null);
 
   // Restore a half-finished order; a service picked on the home page wins.
   useEffect(() => {
@@ -80,13 +92,14 @@ export function Builder({ initialService, initialBusiness }: { initialService?: 
       else if (EXTRAS.some((s) => s.id === initialService) && !saved.extras.includes(initialService)) saved = { ...saved, extras: [...saved.extras, initialService] };
     }
     if (initialBusiness?.trim()) saved = { ...saved, business: initialBusiness.trim().slice(0, 80) };
+    if (initialTheme && THEMES.some((t) => t.id === initialTheme)) saved = { ...saved, theme: initialTheme, backups: saved.backups.filter((x) => x !== initialTheme) };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading localStorage has to wait for the browser
     setO(saved); setReady(true);
-  }, [initialService, initialBusiness]);
+  }, [initialService, initialBusiness, initialTheme]);
   useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(o)); }, [o, ready]);
 
   const set = <K extends keyof Order>(k: K, v: Order[K]) => setO((p) => ({ ...p, [k]: v }));
-  const go = (n: number) => { setDir(n < step ? "back" : "fwd"); setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const go = (n: number) => { setPeek(null); setDir(n < step ? "back" : "fwd"); setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const canNext = [!!o.service, !!o.business.trim(), true, true, true, true, !!o.name.trim(), true][step];
   const hint = ["Pick a service to go on", "Add your business name to go on", "", "", "", "", "Add your name to go on", ""][step];
@@ -105,6 +118,7 @@ export function Builder({ initialService, initialBusiness }: { initialService?: 
         <div className="b-progress"><span style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }} /></div>
       </header>
 
+      <Peek.Provider value={setPeek}>
       <div className="s-wrap b-shell">
         <nav className="b-rail" aria-label="Steps">
           {STEPS.map((s, i) => (
@@ -127,13 +141,14 @@ export function Builder({ initialService, initialBusiness }: { initialService?: 
           </div>
         </main>
 
-        <aside className="b-aside"><Summary o={o} go={go} open={() => setPv(true)} /></aside>
+        <aside className="b-aside"><Summary o={o} peek={peek} go={go} open={() => setPv(true)} /></aside>
       </div>
+      </Peek.Provider>
 
       <PreviewDialog o={o} open={pv} close={() => setPv(false)} />
       {step < 7 && (
         <button type="button" className="b-peek" onClick={() => setPv(true)}>
-          <span className="b-peek__dot" style={{ background: THEMES.find((t) => t.id === o.theme)?.palette.accent ?? "var(--gold)" }} />
+          <span className="b-peek__dot" key={`${o.theme}${o.hero}${o.features.length}${o.motion}`} style={{ background: THEMES.find((t) => t.id === o.theme)?.palette.accent ?? "var(--gold)" }} />
           See your site <b>{strength(o).pct}%</b>
         </button>
       )}
@@ -160,9 +175,10 @@ function Head({ title, sub }: { title: ReactNode; sub: string }) {
   return <><h1 className="b-h" style={idx(0)}>{title}</h1><p className="b-sub" style={idx(1)}>{sub}</p></>;
 }
 
-function Opt({ on, onClick, title, line, children, i = 0 }: { on: boolean; onClick: () => void; title: string; line?: string; children?: ReactNode; i?: number }) {
+function Opt({ on, onClick, title, line, children, i = 0, peek }: { on: boolean; onClick: () => void; title: string; line?: string; children?: ReactNode; i?: number; peek?: Partial<Order> }) {
+  const hover = usePeek(peek);
   return (
-    <button type="button" className="opt" aria-pressed={on} onClick={(e) => { ripple(e); onClick(); }} style={{ "--d": `${i * 50}ms` } as CSSProperties}>
+    <button type="button" className="opt" aria-pressed={on} {...hover} onClick={(e) => { ripple(e); onClick(); }} style={{ "--d": `${i * 50}ms` } as CSSProperties}>
       {children}
       <b>{title}</b>
       {line && <span>{line}</span>}
@@ -246,7 +262,7 @@ function DesignStep({ o, set }: StepProps) {
         {list.slice(0, shown).map((t, i) => {
           const pick = o.theme === t.id ? "main" : o.backups.includes(t.id) ? "backup" : undefined;
           return (
-            <div className="b-theme" data-pick={pick} key={t.id} style={idx(i % PAGE)}>
+            <ThemeCard key={t.id} id={t.id} pick={pick} i={i}>
               <button type="button" onClick={() => choose(t.id)} aria-pressed={pick === "main"} aria-label={`Choose ${t.name}`} style={{ borderRadius: "1rem", overflow: "hidden" }}>
                 {/* Keyed so React sees one card leave and the preview arrive: that pair is the morph. */}
                 <ViewTransition key={pick === "main" ? "on" : "off"} name={pick === "main" ? undefined : `th-${t.id}`} share="th-morph" default="none">
@@ -264,7 +280,7 @@ function DesignStep({ o, set }: StepProps) {
                   <svg viewBox="0 0 24 24" width="18" height="18" fill={pick === "backup" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11Z" /></svg>
                 </button>
               </div>
-            </div>
+            </ThemeCard>
           );
         })}
       </div>
@@ -274,6 +290,11 @@ function DesignStep({ o, set }: StepProps) {
       <p className="b-sub" style={{ marginTop: "1.5rem", fontSize: ".95rem" }}>Not sure? Skip this step and I&apos;ll pick a theme from your taste.</p>
     </>
   );
+}
+
+function ThemeCard({ id, pick, i, children }: { id: string; pick?: string; i: number; children: ReactNode }) {
+  const hover = usePeek({ theme: id });
+  return <div className="b-theme" data-pick={pick} style={idx(i % PAGE)} {...hover}>{children}</div>;
 }
 
 function Wire({ l }: { l: Layout }) {
@@ -286,7 +307,7 @@ function LayoutStep({ o, set }: StepProps) {
       <Head title="How should it be laid out?" sub="The first screen matters most. Then pick how the pages flow and how much it moves." />
       <span className="b-label" style={idx(2)}>First screen (hero)</span>
       <div className="b-opts b-opts--3" style={idx(3)}>
-        {HEROES.map((l, i) => <Opt key={l.id} i={i} on={o.hero === l.id} onClick={() => set("hero", o.hero === l.id ? "" : l.id)} title={l.name} line={l.line}><Wire l={l} /></Opt>)}
+        {HEROES.map((l, i) => <Opt key={l.id} i={i} peek={{ hero: l.id }} on={o.hero === l.id} onClick={() => set("hero", o.hero === l.id ? "" : l.id)} title={l.name} line={l.line}><Wire l={l} /></Opt>)}
       </div>
       <span className="b-label" style={idx(4)}>Page structure</span>
       <div className="b-opts b-opts--3" style={idx(5)}>
@@ -294,7 +315,7 @@ function LayoutStep({ o, set }: StepProps) {
       </div>
       <span className="b-label" style={idx(6)}>Animation</span>
       <div className="b-opts" style={idx(7)}>
-        {MOTION.map((m, i) => <Opt key={m.id} i={i} on={o.motion === m.id} onClick={() => set("motion", m.id)} title={m.name} line={m.line} />)}
+        {MOTION.map((m, i) => <Opt key={m.id} i={i} peek={{ motion: m.id }} on={o.motion === m.id} onClick={() => set("motion", m.id)} title={m.name} line={m.line} />)}
       </div>
     </>
   );
@@ -400,17 +421,27 @@ function SendStep({ o, reset }: { o: Order; reset: () => void }) {
   return (
     <>
       <Head title={<>Your brief is <span className="s-grad-text">ready</span></>} sub={`Send it to ${OWNER.name} on WhatsApp. It opens with everything filled in; just tap send.`} />
-      <div className="b-send" style={idx(2)}>
-        <a href={waLink(text)} target="_blank" rel="noopener" className="s-btn s-btn--wa" onClick={() => setSent(true)}><Icon name="whatsapp" /> Send to {OWNER.phoneShown}</a>
-        <button type="button" className="s-btn s-btn--ghost" onClick={copy}><Icon name="copy" /> {copied ? "Copied" : "Copy brief"}</button>
-        <button type="button" className="s-btn s-btn--ghost" onClick={download}><Icon name="download" /> Save as file</button>
+      <div className="b-fin" style={idx(2)}>
+        <div>
+          <div className="b-send" style={{ marginTop: 0 }}>
+            <a href={waLink(text)} target="_blank" rel="noopener" className="s-btn s-btn--wa" onClick={() => setSent(true)}><Icon name="whatsapp" /> Send to {OWNER.phoneShown}</a>
+            <button type="button" className="s-btn s-btn--ghost" onClick={copy}><Icon name="copy" /> {copied ? "Copied" : "Copy brief"}</button>
+            <button type="button" className="s-btn s-btn--ghost" onClick={download}><Icon name="download" /> Save as file</button>
+          </div>
+          {sent && (
+            <>
+              <div className="b-done">WhatsApp opened with your brief. Once you tap send there, {OWNER.name} gets it and replies on WhatsApp.</div>
+              <Burst />
+            </>
+          )}
+          <ol className="b-next">
+            <li data-on={sent || undefined}><b>You tap send in WhatsApp</b><span>The brief is already typed in for you.</span></li>
+            <li><b>{OWNER.name} reads it and replies</b><span>On WhatsApp, with any questions about your photos, words or timing.</span></li>
+            <li><b>Your site is built the way you chose it</b><span>Same theme, layout and features as in your brief.</span></li>
+          </ol>
+        </div>
+        <WaPhone text={text} />
       </div>
-      {sent && (
-        <>
-          <div className="b-done">WhatsApp opened with your brief. Once you tap send there, {OWNER.name} gets it and replies on WhatsApp.</div>
-          <Burst />
-        </>
-      )}
       <div className="b-prompt" style={idx(3)}>
         <div className="b-prompt__head"><span>What {OWNER.name} receives</span><span>{text.length.toLocaleString()} characters</span></div>
         <pre>{text}</pre>
@@ -422,11 +453,29 @@ function SendStep({ o, reset }: { o: Order; reset: () => void }) {
   );
 }
 
+/** What lands on the phone: the first lines of the brief in a WhatsApp chat. */
+function WaPhone({ text }: { text: string }) {
+  const lines = text.split("\n").filter((l) => l.trim() && !l.startsWith("Build this")).slice(0, 9);
+  return (
+    <div className="wa-phone" aria-hidden>
+      <div className="wa-phone__top"><Icon name="back" /><span className="wa-phone__av">{OWNER.name[0]}</span><span><b>{OWNER.name}</b><small>WhatsApp</small></span></div>
+      <div className="wa-phone__chat">
+        <div className="wa-msg">
+          {lines.map((l, i) => <span key={i} style={idx(i)} data-h={l.startsWith("#") || l.startsWith("NEW") || undefined}>{l.replace(/^#+\s*/, "")}</span>)}
+          <span style={idx(lines.length)} className="wa-msg__more">and {Math.max(0, text.split("\n").filter((l) => l.trim()).length - lines.length)} more lines</span>
+          <small className="wa-msg__meta">now <svg viewBox="0 0 18 12" width="16" height="11" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="m1 6 3.5 3.5L11 2M7 9.5 8 10.5 16.5 2" /></svg></small>
+        </div>
+      </div>
+      <div className="wa-phone__bar"><span>Message</span><i><Icon name="arrow" /></i></div>
+    </div>
+  );
+}
+
 function Burst() {
   const bits = useMemo(() => Array.from({ length: 36 }, (_, i) => {
     const a = (i / 36) * Math.PI * 2;
     const r = 180 + (i % 5) * 60;
-    return { x: `${Math.cos(a) * r}px`, y: `${Math.sin(a) * r - 260}px`, rot: `${(i * 47) % 360}deg`, c: ["#f2c46d", "#ff7a45", "#ff5a6e", "#25d366", "#fff"][i % 5] };
+    return { x: `${Math.cos(a) * r}px`, y: `${Math.sin(a) * r - 260}px`, rot: `${(i * 47) % 360}deg`, c: ["#9c6b34", "#e2c08d", "#1a1714", "#25d366", "#c98d4b"][i % 5] };
   }), []);
   return <div className="b-burst" aria-hidden>{bits.map((b, i) => <i key={i} style={{ "--x": b.x, "--y": b.y, "--rot": b.rot, "--c": b.c } as CSSProperties} />)}</div>;
 }
@@ -455,7 +504,9 @@ function Meter({ o, go }: { o: Order; go?: (n: number) => void }) {
   );
 }
 
-function Summary({ o, go, open }: { o: Order; go: (n: number) => void; open: () => void }) {
+function Summary({ o, peek, go, open }: { o: Order; peek: Partial<Order> | null; go: (n: number) => void; open: () => void }) {
+  const shown = peek ? { ...o, ...peek } : o;
+  const peekName = peek?.theme ? THEMES.find((t) => t.id === peek.theme)?.name : peek?.hero ? HEROES.find((h) => h.id === peek.hero)?.name : peek?.motion ? MOTION.find((m) => m.id === peek.motion)?.name : undefined;
   const [device, setDevice] = useState<Device>("desktop");
   const svc = SERVICES.find((s) => s.id === o.service);
   const theme = THEMES.find((t) => t.id === o.theme);
@@ -466,7 +517,8 @@ function Summary({ o, go, open }: { o: Order; go: (n: number) => void; open: () 
       <div className="b-sum__head"><h2>Your site, live</h2><DeviceToggle device={device} set={setDevice} /></div>
       <ViewTransition key={o.theme || "none"} name={o.theme ? `th-${o.theme}` : undefined} share="th-morph" default="none">
         <button type="button" className="b-sum__pv" onClick={open} aria-label="Open the full preview">
-          <SitePreview o={o} device={device} />
+          <SitePreview o={shown} device={device} />
+          {peekName && <span className="b-sum__peek">Trying {peekName}</span>}
           <span className="b-sum__zoom"><Icon name="search" /> Open full preview</span>
         </button>
       </ViewTransition>

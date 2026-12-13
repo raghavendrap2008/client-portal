@@ -3,8 +3,9 @@ import { ViewTransition } from "react";
 import "./studio.css";
 import { Icon, type IconName } from "@/components/studio/icons";
 import { Motion } from "@/components/studio/motion";
+import { Count, Resume, TryName } from "@/components/studio/landing";
 import { ThemePreview } from "@/components/studio/theme-preview";
-import { EXTRAS, OWNER, SERVICES, THEMES, waLink } from "@/lib/studio";
+import { ALL_FEATURES, EXTRAS, OWNER, SERVICES, THEMES, waLink } from "@/lib/studio";
 
 const pick = (...ids: string[]) => ids.map((id) => THEMES.find((t) => t.id === id)!);
 const HERO = pick("emerald-night-luxe", "linen-terracotta-editorial", "royal-ruby-bold");
@@ -26,9 +27,32 @@ const FEATURES: [IconName, string][] = [
   ["image", "Photo gallery"], ["clock", "Opening hours"],
 ];
 
+const NUMS: [number, string, string][] = [
+  [180, "", "themes to choose from"], [12, "", "first-screen layouts"], [8, "", "page structures"],
+  [ALL_FEATURES.length, "", "features to switch on"], [260, "+", "pages live on client sites"],
+];
+
+const INCLUDED: [IconName, string, string][] = [
+  ["phone", "Built for phones first", "Most customers meet you on a phone, so every page is designed there first and checked on desktop too."],
+  ["whatsapp", "WhatsApp and call on every page", "One tap from any page opens a chat or a call. No hunting for a number."],
+  ["search", "Ready for Google", "Titles, descriptions, a sitemap and the structured data Google reads for rich results."],
+  ["share", "Proper link previews", "Paste your link into WhatsApp, Facebook or X and it shows your name, line and picture."],
+  ["shield", "Security on every page", "A strict security policy on every page, and nothing stored that a stranger could take."],
+  ["bolt", "Light and fast", "Hand-built pages with no heavy page builder underneath, so they open quickly on mobile data."],
+];
+
+const FAQ: [string, string][] = [
+  ["Do I need to know anything about websites?", "No. You tap through a few choices and the brief goes to my WhatsApp. If anything is missing, I ask you there."],
+  ["What if I can't pick a theme?", "Skip that step. Move the taste sliders, tap colours you love and name a site you like, and I'll choose a theme that fits."],
+  ["What should I have ready?", "Your business name, what you do and where. A logo and photos help, but you can choose \"make me a logo\" or \"use good stock photos for now\"."],
+  ["How long does it take, and what does it cost?", "It depends on the pages and features you pick. Put your deadline and budget in the brief, and I'll reply on WhatsApp with a plan."],
+  ["Will people find me on Google?", "Every site ships with titles, descriptions, a sitemap and structured data. Add SEO and AI search for pages that target your city and services."],
+  ["Is what I type kept private?", "Yes. Your brief stays in this browser until you choose to send it on WhatsApp. Nothing is saved on a server."],
+];
+
 const WORK = [
-  { href: "https://psychicvasu.com", img: "/work/vasudev.jpg", name: "Psychic Vasudev", line: "Black and gold, 100+ pages, New York" },
-  { href: "https://psychicmastersai.com", img: "/work/mastersai.jpg", name: "Psychic Master Sai", line: "Ruby and saffron, 165 pages, Brooklyn" },
+  { href: "https://psychicvasu.com", img: "/work/vasudev.jpg", name: "Psychic Vasudev", line: "Black and gold, New York", facts: ["Google Lighthouse SEO 100", "Accessibility 100", "102 pages", "WhatsApp booking form"] },
+  { href: "https://psychicmastersai.com", img: "/work/mastersai.jpg", name: "Psychic Master Sai", line: "Ruby and saffron, Brooklyn", facts: ["Google Lighthouse SEO 100", "Best practices 100", "165 pages", "Tap-to-call on every page"] },
 ];
 
 const NAV = { "nav-forward": "page", "nav-back": "page", default: "none" };
@@ -43,10 +67,11 @@ export default function Home() {
         <div className="s-wrap s-nav__in">
           <Link href="/" className="s-logo"><ViewTransition name="brand-mark" share="auto" default="none"><span className="s-logo__mark">R</span></ViewTransition>{OWNER.name}</Link>
           <nav className="s-nav__links" aria-label="Main">
-            <a href="#work">Work</a><a href="#how">How it works</a><a href="#services">Services</a><Link href="/portal">Client login</Link>
+            <a href="#try">Try it</a><a href="#work">Work</a><a href="#services">Services</a><a href="#faq">Questions</a><Link href="/portal">Client login</Link>
           </nav>
           <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn">Start your project</Link>
         </div>
+        <div className="s-progress" aria-hidden />
       </header>
 
       <main>
@@ -92,7 +117,18 @@ export default function Home() {
           ))}
         </section>
 
-        <section id="how" className="s-sec">
+        <section id="try" className="s-sec">
+          <div className="s-wrap">
+            <div className="s-sec__head" data-reveal>
+              <span className="s-eyebrow">Try it now</span>
+              <h2 className="s-display s-h2">Type your name. <span className="s-grad-text">See your site.</span></h2>
+              <p className="s-muted">Six of the 180 looks, drawn live with your business name. Tap the one you like and start from it.</p>
+            </div>
+            <TryName />
+          </div>
+        </section>
+
+        <section id="how" className="s-sec" style={{ paddingTop: 0 }}>
           <div className="s-wrap">
             <div className="s-sec__head" data-reveal>
               <span className="s-eyebrow">How it works</span>
@@ -117,13 +153,22 @@ export default function Home() {
                 <a className="s-shot" href={w.href} target="_blank" rel="noopener" data-reveal style={{ "--i": i } as React.CSSProperties} key={w.href}>
                   <div className="s-shot__frame"><img src={w.img} alt={`${w.name} website home page`} loading="lazy" /></div>
                   <div className="s-shot__bar"><div><b>{w.name}</b><br /><span>{w.line}</span></div><span className="s-shot__go"><Icon name="arrow" /></span></div>
+                  <div className="s-shot__facts">{w.facts.map((f) => <span key={f}><Icon name="check" />{f}</span>)}</div>
                 </a>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="services" className="s-sec" style={{ paddingTop: 0 }}>
+        <section className="s-nums" aria-label="The studio in numbers">
+          <div className="s-wrap s-nums__in">
+            {NUMS.map(([n, suf, label], i) => (
+              <div key={label} data-reveal style={{ "--i": i } as React.CSSProperties}><b className="s-display"><Count to={n} suffix={suf} /></b><span>{label}</span></div>
+            ))}
+          </div>
+        </section>
+
+        <section id="services" className="s-sec">
           <div className="s-wrap">
             <div className="s-sec__head" data-reveal>
               <span className="s-eyebrow">Services</span>
@@ -145,12 +190,37 @@ export default function Home() {
         <section className="s-sec" style={{ paddingTop: 0 }}>
           <div className="s-wrap">
             <div className="s-sec__head" data-reveal>
+              <span className="s-eyebrow">In every site</span>
+              <h2 className="s-display s-h2">The parts most sites <span className="s-grad-text">forget</span>.</h2>
+            </div>
+            <div className="s-incl">
+              {INCLUDED.map(([icon, h, p], i) => (
+                <div className="s-incl__item" data-reveal style={{ "--i": i % 3 } as React.CSSProperties} key={h}>
+                  <span className="s-icon"><Icon name={icon} /></span><h3>{h}</h3><p>{p}</p>
+                </div>
+              ))}
+            </div>
+            <div className="s-sec__head" data-reveal style={{ marginTop: "clamp(3.5rem, 7vw, 5rem)" }}>
               <span className="s-eyebrow">Built in</span>
               <h2 className="s-display s-h2">Pick the buttons your customers tap.</h2>
             </div>
             <div className="s-cloud">
               {FEATURES.map(([icon, name], i) => (
                 <span className="s-pill" data-reveal style={{ "--i": i % 8 } as React.CSSProperties} key={name}><Icon name={icon} /> {name}</span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" className="s-sec" style={{ paddingTop: 0 }}>
+          <div className="s-wrap s-faq">
+            <div className="s-sec__head" data-reveal>
+              <span className="s-eyebrow">Questions</span>
+              <h2 className="s-display s-h2">Before you start.</h2>
+            </div>
+            <div className="s-faq__list">
+              {FAQ.map(([q, a], i) => (
+                <details key={q} data-reveal style={{ "--i": i % 3 } as React.CSSProperties} name="faq"><summary>{q}<i aria-hidden /></summary><p>{a}</p></details>
               ))}
             </div>
           </div>
@@ -180,6 +250,7 @@ export default function Home() {
         </div>
       </footer>
 
+      <Resume />
       <a className="s-wa" href={waLink(HELLO)} target="_blank" rel="noopener" aria-label={`WhatsApp ${OWNER.name}`}><Icon name="whatsapp" /></a>
     </div>
     </ViewTransition>
