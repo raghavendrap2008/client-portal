@@ -11,6 +11,8 @@ const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: [
 const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", preload: false });
 
 export const metadata: Metadata = {
+  // Absolute links for share cards; Vercel sets this for its own domain.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
   title: "Raghavendra | Premium websites, built to your taste",
   description: "Pick your service, choose from 180 designs, tell your taste and send it to Raghavendra on WhatsApp. Premium websites with booking, maps, WhatsApp and social built in.",
   openGraph: {
