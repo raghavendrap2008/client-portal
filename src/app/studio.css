@@ -140,8 +140,12 @@
 .s-shot { display: block; border-radius: 1.5rem; overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), var(--lift); transition: transform .4s var(--ease); }
 .s-shot:hover { transform: translateY(-6px); }
 .s-shot__frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #000; }
-.s-shot__frame img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 1.2s var(--ease); }
-.s-shot:hover .s-shot__frame img { transform: scale(1.04); }
+/* Full-page captures: on hover the page scrolls slowly inside the frame, and comes back quickly */
+.s-shot__frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: object-position 1.1s var(--ease); }
+.s-shot:hover .s-shot__frame img { object-position: 50% 100%; transition: object-position 9s cubic-bezier(.45, 0, .4, 1) .15s; }
+.s-shot__hint { position: absolute; right: .8rem; bottom: .8rem; padding: .35rem .7rem; border-radius: 999px; background: rgb(26 23 20 / .78); color: #faf7f2; font-size: .75rem; font-weight: 600; transition: opacity .3s; pointer-events: none; }
+.s-shot:hover .s-shot__hint { opacity: 0; }
+@media (hover: none) { .s-shot__hint { display: none; } }
 .s-shot__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.3rem; }
 .s-shot__bar b { font-size: 1.1rem; }
 .s-shot__bar span { color: var(--muted); font-size: .92rem; }
@@ -676,3 +680,14 @@ html:active-view-transition-type(nav-back)::view-transition-new(root), html:acti
 .wa-phone__bar i { width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: #00a884; color: #fff; }
 .wa-phone__bar svg { width: 1rem; height: 1rem; }
 .b-sum__peek { position: absolute; left: .6rem; bottom: .6rem; padding: .25rem .55rem; border-radius: 999px; background: rgb(26 23 20 / .86); color: #faf7f2; font-size: .68rem; font-weight: 600; animation: s-rise .3s var(--ease) both; pointer-events: none; }
+
+/* Surprise me: the shuffle lights each card it passes */
+.b-surprise { background: var(--ink); color: #faf7f2; box-shadow: none; }
+.b-surprise svg { width: 1rem; height: 1rem; }
+.b-surprise:hover svg { animation: b-twinkle .8s var(--ease); }
+.b-surprise:disabled { opacity: .7; }
+@keyframes b-twinkle { 50% { transform: rotate(20deg) scale(1.25); } }
+.b-theme[data-spin] { box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 6px rgb(143 97 45 / .18), 0 20px 40px -20px rgb(28 25 23 / .45); transform: translateY(-4px) scale(1.015); transition-duration: .08s; }
+/* While hovering or shuffling, the preview swaps instantly instead of replaying its entrance */
+.sp[data-still] .sp__page > *, .sp[data-still] .sp__h, .sp[data-still] .sp__art, .sp[data-still] .sp__wa, .sp[data-still] .sp__call { animation: none; }
+.sp[data-still] { transition: none; }

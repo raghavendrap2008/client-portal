@@ -250,10 +250,31 @@ function DesignStep({ o, set }: StepProps) {
   // In a transition, so the chosen card flies into the live preview.
   const choose = (id: string) => startTransition(() => { set("theme", o.theme === id ? "" : id); if (o.backups.includes(id)) set("backups", o.backups.filter((x) => x !== id)); });
   const like = (id: string) => { if (id !== o.theme) set("backups", toggle(o.backups, id, 3)); };
+  const peek = useContext(Peek);
+  const [spin, setSpin] = useState<string | null>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // Shuffle through the cards on screen, slowing down, then land on one.
+  const surprise = () => {
+    const all = list.slice(0, shown).filter((t) => t.id !== o.theme);
+    const onScreen = all.filter((t) => { const b = document.getElementById(`card-${t.id}`)?.getBoundingClientRect(); return b && b.bottom > 140 && b.top < innerHeight - 260; });
+    const pool = onScreen.length >= 3 ? onScreen : all;
+    const seq = Array.from({ length: 10 }, () => pool[Math.floor(Math.random() * pool.length)].id);
+    const land = seq[seq.length - 1];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { choose(land); return; }
+    let k = 0;
+    const tick = () => {
+      if (k < seq.length) { setSpin(seq[k]); peek({ theme: seq[k] }); k++; timer.current = window.setTimeout(tick, 55 + k * k * 2.5); return; }
+      setSpin(null); peek(null); choose(land);
+      document.getElementById(`card-${land}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    };
+    tick();
+  };
   return (
     <>
       <Head title={<>Choose your <span className="s-grad-text">look</span></>} sub={`${THEMES.length} themes. Tap one to make it yours, and tap the heart on up to three more you also like.`} />
       <div className="b-filters" style={{ ...idx(2), marginTop: "1.6rem" }} role="group" aria-label="Filter themes">
+        <button type="button" className="chip chip--sm b-surprise" onClick={(e) => { ripple(e); surprise(); }} disabled={!!spin}><Icon name="sparkle" /> Surprise me</button>
         {THEME_FILTERS.map(([id, name]) => (
           <button type="button" key={id} className="chip chip--sm" aria-pressed={filter === id} onClick={() => { setFilter(id); setShown(PAGE); }}>{name}</button>
         ))}
@@ -262,7 +283,7 @@ function DesignStep({ o, set }: StepProps) {
         {list.slice(0, shown).map((t, i) => {
           const pick = o.theme === t.id ? "main" : o.backups.includes(t.id) ? "backup" : undefined;
           return (
-            <ThemeCard key={t.id} id={t.id} pick={pick} i={i}>
+            <ThemeCard key={t.id} id={t.id} pick={pick} i={i} spin={spin === t.id}>
               <button type="button" onClick={() => choose(t.id)} aria-pressed={pick === "main"} aria-label={`Choose ${t.name}`} style={{ borderRadius: "1rem", overflow: "hidden" }}>
                 {/* Keyed so React sees one card leave and the preview arrive: that pair is the morph. */}
                 <ViewTransition key={pick === "main" ? "on" : "off"} name={pick === "main" ? undefined : `th-${t.id}`} share="th-morph" default="none">
@@ -292,9 +313,9 @@ function DesignStep({ o, set }: StepProps) {
   );
 }
 
-function ThemeCard({ id, pick, i, children }: { id: string; pick?: string; i: number; children: ReactNode }) {
+function ThemeCard({ id, pick, i, spin, children }: { id: string; pick?: string; i: number; spin: boolean; children: ReactNode }) {
   const hover = usePeek({ theme: id });
-  return <div className="b-theme" data-pick={pick} style={idx(i % PAGE)} {...hover}>{children}</div>;
+  return <div className="b-theme" id={`card-${id}`} data-pick={pick} data-spin={spin || undefined} style={idx(i % PAGE)} {...hover}>{children}</div>;
 }
 
 function Wire({ l }: { l: Layout }) {
@@ -517,7 +538,7 @@ function Summary({ o, peek, go, open }: { o: Order; peek: Partial<Order> | null;
       <div className="b-sum__head"><h2>Your site, live</h2><DeviceToggle device={device} set={setDevice} /></div>
       <ViewTransition key={o.theme || "none"} name={o.theme ? `th-${o.theme}` : undefined} share="th-morph" default="none">
         <button type="button" className="b-sum__pv" onClick={open} aria-label="Open the full preview">
-          <SitePreview o={shown} device={device} />
+          <SitePreview o={shown} device={device} still={!!peek} />
           {peekName && <span className="b-sum__peek">Trying {peekName}</span>}
           <span className="b-sum__zoom"><Icon name="search" /> Open full preview</span>
         </button>

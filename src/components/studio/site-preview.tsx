@@ -16,7 +16,7 @@ function cta(o: Order) {
 }
 
 /** The client's own site, drawn live from the brief: theme, hero, features, name. */
-export function SitePreview({ o, device = "desktop" }: { o: Order; device?: "desktop" | "phone" }) {
+export function SitePreview({ o, device = "desktop", still }: { o: Order; device?: "desktop" | "phone"; still?: boolean }) {
   const theme = THEMES.find((t) => t.id === o.theme) ?? FALLBACK;
   const { palette: p, type: t } = theme;
   const hero = o.hero || "split";
@@ -39,7 +39,7 @@ export function SitePreview({ o, device = "desktop" }: { o: Order; device?: "des
   if (has("payments")) badges.push(["card", "Pay online"]);
 
   return (
-    <div className="sp" data-device={device} data-hero={hero} data-motion={o.motion} data-caps={t.caps || undefined} style={style} aria-label={`Preview of ${name}'s website`} role="img">
+    <div className="sp" data-device={device} data-hero={hero} data-motion={o.motion} data-caps={t.caps || undefined} data-still={still || undefined} style={style} aria-label={`Preview of ${name}'s website`} role="img">
       <div className="sp__chrome"><i /><i /><i /><span className="sp__url"><Icon name="lock" />{domain}</span></div>
       <div className="sp__page" key={`${theme.id}|${hero}|${o.motion}|${device}`}>
         <div className="sp__nav">

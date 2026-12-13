@@ -51,8 +51,8 @@ const FAQ: [string, string][] = [
 ];
 
 const WORK = [
-  { href: "https://psychicvasu.com", img: "/work/vasudev.jpg", name: "Psychic Vasudev", line: "Black and gold, New York", facts: ["Google Lighthouse SEO 100", "Accessibility 100", "102 pages", "WhatsApp booking form"] },
-  { href: "https://psychicmastersai.com", img: "/work/mastersai.jpg", name: "Psychic Master Sai", line: "Ruby and saffron, Brooklyn", facts: ["Google Lighthouse SEO 100", "Best practices 100", "165 pages", "Tap-to-call on every page"] },
+  { href: "https://psychicvasu.com", img: "/work/vasudev-full.jpg", name: "Psychic Vasudev", line: "Black and gold, New York", facts: ["Google Lighthouse SEO 100", "Accessibility 100", "102 pages", "WhatsApp booking form"] },
+  { href: "https://psychicmastersai.com", img: "/work/mastersai-full.jpg", name: "Psychic Master Sai", line: "Ruby and saffron, Brooklyn", facts: ["Google Lighthouse SEO 100", "Best practices 100", "165 pages", "Tap-to-call on every page"] },
 ];
 
 const NAV = { "nav-forward": "page", "nav-back": "page", default: "none" };
@@ -151,7 +151,7 @@ export default function Home() {
             <div className="s-work">
               {WORK.map((w, i) => (
                 <a className="s-shot" href={w.href} target="_blank" rel="noopener" data-reveal style={{ "--i": i } as React.CSSProperties} key={w.href}>
-                  <div className="s-shot__frame"><img src={w.img} alt={`${w.name} website home page`} loading="lazy" /></div>
+                  <div className="s-shot__frame"><img src={w.img} alt={`${w.name} website home page`} loading="lazy" width={960} height={3000} /><span className="s-shot__hint">Hover to scroll the site</span></div>
                   <div className="s-shot__bar"><div><b>{w.name}</b><br /><span>{w.line}</span></div><span className="s-shot__go"><Icon name="arrow" /></span></div>
                   <div className="s-shot__facts">{w.facts.map((f) => <span key={f}><Icon name="check" />{f}</span>)}</div>
                 </a>
