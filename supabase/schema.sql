@@ -64,3 +64,8 @@ create policy client_read on updates for select using (
 
 drop policy if exists admin_read on admins;
 create policy admin_read on admins for select using (is_admin());
+
+-- New Supabase projects give signed-in users no table access by default; row level security above still decides which rows.
+grant select, insert, update, delete on projects, steps, updates to authenticated;
+grant select on admins to authenticated;
+grant execute on function is_admin() to authenticated;
