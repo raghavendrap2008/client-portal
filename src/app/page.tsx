@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import "./studio.css";
 import { Icon, type IconName } from "@/components/studio/icons";
 import { Motion } from "@/components/studio/motion";
@@ -30,19 +31,21 @@ const WORK = [
   { href: "https://psychicmastersai.com", img: "/work/mastersai.jpg", name: "Psychic Master Sai", line: "Ruby and saffron, 165 pages, Brooklyn" },
 ];
 
+const NAV = { "nav-forward": "page", "nav-back": "page", default: "none" };
 const HELLO = `Hi ${OWNER.name}, I'd like a website. Can we talk?`;
 
 export default function Home() {
   return (
+    <ViewTransition enter={NAV} exit={NAV} default="none">
     <div className="studio">
       <Motion />
       <header className="s-nav">
         <div className="s-wrap s-nav__in">
-          <Link href="/" className="s-logo"><span className="s-logo__mark">R</span>{OWNER.name}</Link>
+          <Link href="/" className="s-logo"><ViewTransition name="brand-mark" share="auto" default="none"><span className="s-logo__mark">R</span></ViewTransition>{OWNER.name}</Link>
           <nav className="s-nav__links" aria-label="Main">
             <a href="#work">Work</a><a href="#how">How it works</a><a href="#services">Services</a><Link href="/portal">Client login</Link>
           </nav>
-          <Link href="/start" className="s-btn">Start your project</Link>
+          <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn">Start your project</Link>
         </div>
       </header>
 
@@ -61,7 +64,7 @@ export default function Home() {
                 I&apos;m {OWNER.name}. Pick a service, choose from 180 designs, tell me your taste, and send it to my WhatsApp. I build it exactly that way.
               </p>
               <div className="s-ctas s-rise" style={{ "--d": "1s" } as React.CSSProperties}>
-                <Link href="/start" className="s-btn">Start your project <Icon name="arrow" /></Link>
+                <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn">Start your project <Icon name="arrow" /></Link>
                 <a href={waLink(HELLO)} className="s-btn s-btn--ghost" target="_blank" rel="noopener"><Icon name="whatsapp" /> {OWNER.phoneShown}</a>
               </div>
               <div className="s-proof s-rise" style={{ "--d": "1.15s" } as React.CSSProperties}>
@@ -129,7 +132,7 @@ export default function Home() {
             </div>
             <div className="s-cards">
               {[...SERVICES, ...EXTRAS].map((s, i) => (
-                <Link href={`/start?service=${s.id}`} className="s-card" data-reveal style={{ "--i": i % 3 } as React.CSSProperties} key={s.id}>
+                <Link href={`/start?service=${s.id}`} transitionTypes={["nav-forward"]} className="s-card" data-reveal style={{ "--i": i % 3 } as React.CSSProperties} key={s.id}>
                   <span className="s-icon"><Icon name={s.icon as IconName} /></span>
                   <h3>{s.name}</h3>
                   <p>{s.line}</p>
@@ -160,7 +163,7 @@ export default function Home() {
               <h2 className="s-display s-h2" style={{ marginTop: "1rem" }}>Tell me your taste.<br /><span className="s-grad-text">I&apos;ll build it.</span></h2>
               <p className="s-lead" style={{ marginInline: "auto" }}>Your choices arrive on my WhatsApp as one clear brief, so nothing gets lost.</p>
               <div className="s-ctas">
-                <Link href="/start" className="s-btn">Start your project <Icon name="arrow" /></Link>
+                <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn">Start your project <Icon name="arrow" /></Link>
                 <a href={waLink(HELLO)} className="s-btn s-btn--wa" target="_blank" rel="noopener"><Icon name="whatsapp" /> Message me</a>
               </div>
             </div>
@@ -179,5 +182,6 @@ export default function Home() {
 
       <a className="s-wa" href={waLink(HELLO)} target="_blank" rel="noopener" aria-label={`WhatsApp ${OWNER.name}`}><Icon name="whatsapp" /></a>
     </div>
+    </ViewTransition>
   );
 }

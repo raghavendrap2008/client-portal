@@ -8,15 +8,15 @@ export const metadata: Metadata = {
   description: "Choose your service, design, layout, taste and features, then send the brief on WhatsApp.",
 };
 
-async function WithService({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
-  const { service } = await searchParams;
-  return <Builder initialService={service} />;
+async function WithService({ searchParams }: { searchParams: Promise<{ service?: string; business?: string }> }) {
+  const { service, business } = await searchParams;
+  return <Builder initialService={service} initialBusiness={typeof business === "string" ? business : undefined} />;
 }
 
 export default function Start({ searchParams }: PageProps<"/start">) {
   return (
     <Suspense fallback={<div className="studio" />}>
-      <WithService searchParams={searchParams as Promise<{ service?: string }>} />
+      <WithService searchParams={searchParams as Promise<{ service?: string; business?: string }>} />
     </Suspense>
   );
 }
