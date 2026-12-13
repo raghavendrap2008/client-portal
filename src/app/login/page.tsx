@@ -2,7 +2,9 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 import { useState } from "react";
+import Link from "next/link";
 import { Mark } from "@/components/top-bar";
+import { OWNER } from "@/lib/studio";
 import { WEBSITE_STEPS } from "@/lib/steps";
 
 // Layout follows 21st.dev "Magic Link Sign In" (shadcn/auth-6): icon, eyebrow, heading, one field, one button.
@@ -25,7 +27,7 @@ export default function Login() {
   return (
     <div className="grid flex-1 lg:grid-cols-2">
       <aside className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-2.5 font-semibold"><span className="rounded-lg ring-1 ring-white/20"><Mark /></span>Client Portal</div>
+        <Link href="/" className="flex items-center gap-2.5 font-semibold"><span className="rounded-lg ring-1 ring-white/20"><Mark /></span>{OWNER.name}<span className="font-normal text-stone-400">· Client portal</span></Link>
         <div className="rise max-w-sm rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10" aria-hidden>
           <p className="eyebrow !text-stone-400">Your website</p>
           <ol className="relative mt-5 ml-3.5">

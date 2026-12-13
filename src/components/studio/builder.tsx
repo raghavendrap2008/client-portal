@@ -111,7 +111,7 @@ export function Builder({ initialService, initialBusiness, initialTheme }: { ini
         <div className="s-wrap b-top__in">
           <Link href="/" className="s-logo" transitionTypes={["nav-back"]}><ViewTransition name="brand-mark" share="auto" default="none"><span className="s-logo__mark">R</span></ViewTransition><span className="hidden sm:inline">{OWNER.name}</span></Link>
           <span className="s-muted" style={{ fontSize: ".9rem" }}>Step {step + 1} of {STEPS.length} · <b style={{ color: "var(--ink)" }}>{STEPS[step]}</b></span>
-          <a href={waLink(`Hi ${OWNER.name}, I have a question about my website.`)} className="s-btn s-btn--ghost" style={{ marginLeft: "auto", minHeight: "2.75rem", padding: "0 1rem", fontSize: ".9rem" }} target="_blank" rel="noopener">
+          <a href={waLink(`Hi ${OWNER.name}, I have a question about my website.`)} className="s-btn s-btn--ghost" style={{ marginLeft: "auto", minHeight: "2.75rem", padding: "0 1rem", fontSize: ".9rem" }} aria-label={`Ask ${OWNER.name} on WhatsApp`} target="_blank" rel="noopener">
             <Icon name="whatsapp" /><span className="hidden sm:inline">Ask me</span>
           </a>
         </div>

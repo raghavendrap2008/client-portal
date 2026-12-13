@@ -1,11 +1,12 @@
 import Link from "next/link";
 
+import { OWNER } from "@/lib/studio";
+
+/** The R mark, the same as on the studio pages. */
 export function Mark() {
   return (
-    <span className="grid size-8 place-items-center rounded-lg bg-ink text-white" aria-hidden>
-      <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M3 12.5V8m5 4.5V5m5 7.5V3" />
-      </svg>
+    <span className="grid size-8 place-items-center rounded-lg bg-ink text-white" style={{ fontFamily: "var(--font-fraunces), serif", fontWeight: 600, fontSize: "1.1rem" }} aria-hidden>
+      {OWNER.name[0]}
     </span>
   );
 }
@@ -16,7 +17,7 @@ export function TopBar({ email, admin }: { email: string; admin?: boolean }) {
       <div className="wrap flex h-16 items-center justify-between gap-4">
         <Link href="/portal" className="flex items-center gap-2.5 font-semibold">
           <Mark />
-          Client Portal
+          {OWNER.name}<span className="font-normal text-muted">· Client portal</span>
           {admin && <span className="rounded-full border border-line bg-white px-2 py-0.5 text-xs font-medium text-muted">Admin</span>}
         </Link>
         <div className="flex items-center gap-3 text-sm">
