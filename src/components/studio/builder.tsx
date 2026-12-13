@@ -89,7 +89,7 @@ export function strength(o: Order) {
   return { pct, tip: next?.[3], step: next?.[2] };
 }
 
-export function Builder({ initialService, initialBusiness, initialTheme }: { initialService?: string; initialBusiness?: string; initialTheme?: string }) {
+export function Builder({ initialService, initialBusiness, initialTheme, initialFeature }: { initialService?: string; initialBusiness?: string; initialTheme?: string; initialFeature?: string }) {
   const [o, setO] = useState<Order>(EMPTY_ORDER);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
@@ -107,6 +107,7 @@ export function Builder({ initialService, initialBusiness, initialTheme }: { ini
       else if (EXTRAS.some((s) => s.id === initialService) && !saved.extras.includes(initialService)) saved = { ...saved, extras: [...saved.extras, initialService] };
     }
     if (initialBusiness?.trim()) saved = { ...saved, business: initialBusiness.trim().slice(0, 80) };
+    if (initialFeature && ALL_FEATURES.some((f) => f.id === initialFeature) && !saved.features.includes(initialFeature)) saved = { ...saved, features: [...saved.features, initialFeature] };
     if (initialTheme && THEMES.some((t) => t.id === initialTheme)) saved = { ...saved, theme: initialTheme, backups: saved.backups.filter((x) => x !== initialTheme) };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading localStorage has to wait for the browser
     setO(saved); setReady(true);
@@ -114,7 +115,7 @@ export function Builder({ initialService, initialBusiness, initialTheme }: { ini
     if (location.hash.startsWith("#b=")) {
       unpack(location.hash.slice(3)).then((x) => { setShared(true); setO(x); setStep(7); }).catch(() => {});
     }
-  }, [initialService, initialBusiness, initialTheme]);
+  }, [initialService, initialBusiness, initialTheme, initialFeature]);
   useEffect(() => { if (ready && !shared) localStorage.setItem(KEY, JSON.stringify(o)); }, [o, ready, shared]);
 
   const set = <K extends keyof Order>(k: K, v: Order[K]) => setO((p) => ({ ...p, [k]: v }));

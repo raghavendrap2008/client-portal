@@ -20,11 +20,11 @@ const STEPS = [
   ["Send it on WhatsApp", "Your brief lands on my phone, and I start building."],
 ];
 
-const FEATURES: [IconName, string][] = [
-  ["whatsapp", "Floating WhatsApp"], ["phone", "Tap-to-call bar"], ["googlemaps", "Google Maps"], ["directions", "Get directions"],
-  ["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["youtube", "YouTube"], ["calendar", "Online booking"],
-  ["card", "Payments"], ["star", "Real reviews"], ["search", "Google SEO"], ["sparkle", "AI search"], ["lang", "Many languages"],
-  ["image", "Photo gallery"], ["clock", "Opening hours"],
+const FEATURES: [IconName, string, string][] = [
+  ["whatsapp", "Floating WhatsApp", "wa-float"], ["phone", "Tap-to-call bar", "call-bar"], ["googlemaps", "Google Maps", "map"], ["directions", "Get directions", "directions"],
+  ["instagram", "Instagram", "instagram"], ["facebook", "Facebook", "facebook"], ["tiktok", "TikTok", "tiktok"], ["youtube", "YouTube", "youtube"], ["calendar", "Online booking", "booking"],
+  ["card", "Payments", "payments"], ["star", "Real reviews", "reviews"], ["search", "Google SEO", "seo"], ["sparkle", "AI search", "ai-search"], ["lang", "Many languages", "languages"],
+  ["image", "Photo gallery", "gallery"], ["clock", "Opening hours", "hours"],
 ];
 
 const NUMS: [number, string, string][] = [
@@ -205,8 +205,8 @@ export default function Home() {
               <h2 className="s-display s-h2">Pick the buttons your customers tap.</h2>
             </div>
             <div className="s-cloud">
-              {FEATURES.map(([icon, name], i) => (
-                <span className="s-pill" data-reveal style={{ "--i": i % 8 } as React.CSSProperties} key={name}><Icon name={icon} /> {name}</span>
+              {FEATURES.map(([icon, name, id], i) => (
+                <Link href={`/start?feature=${id}`} transitionTypes={["nav-forward"]} className="s-pill" data-reveal style={{ "--i": i % 8 } as React.CSSProperties} key={name}><Icon name={icon} /> {name}</Link>
               ))}
             </div>
           </div>
