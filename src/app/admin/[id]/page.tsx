@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase";
 import { LABEL, type Project, type Step, type Update } from "@/lib/steps";
 import { Checklist, ProjectHeader, Timeline, Updates } from "@/components/project-view";
-import { addUpdate, saveSite, setStatus } from "../actions";
+import { addUpdate, deleteProject, saveSite, setStatus } from "../actions";
 
 export default async function ProjectAdmin({ params }: PageProps<"/admin/[id]">) {
   const { id } = await params;
@@ -57,6 +57,16 @@ export default async function ProjectAdmin({ params }: PageProps<"/admin/[id]">)
           <button className="btn-primary h-11 w-fit px-5">Post update</button>
         </form>
         <Updates updates={(updates ?? []) as Update[]} />
+
+        {/* Two taps on purpose: open, then confirm. */}
+        <details className="card text-sm">
+          <summary className="cursor-pointer font-medium text-red-700">Delete this project</summary>
+          <form action={deleteProject} className="mt-3 flex flex-col gap-3">
+            <input type="hidden" name="project" value={id} />
+            <p className="text-muted">This removes the project, its checklist and its updates for good. Use it for duplicates or test projects.</p>
+            <button className="h-11 w-fit rounded-xl bg-red-700 px-5 font-semibold text-white">Yes, delete {(p as Project).business}</button>
+          </form>
+        </details>
       </main>
   );
 }

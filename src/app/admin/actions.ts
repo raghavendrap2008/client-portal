@@ -64,3 +64,11 @@ export async function saveSite(f: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath(`/admin/${project}`);
 }
+
+/** Removes a project with its steps and updates (the database cascades). The client keeps their sign-in. */
+export async function deleteProject(f: FormData) {
+  const { db } = await requireAdmin();
+  const { error } = await db.from("projects").delete().eq("id", id(f, "project"));
+  if (error) throw new Error(error.message);
+  redirect("/admin/clients");
+}
