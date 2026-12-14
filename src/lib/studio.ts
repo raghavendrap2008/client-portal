@@ -366,6 +366,11 @@ export function buildPrompt(o: Order, link?: string): string {
     "- Mobile first; check it at phone and desktop widths.",
     "- Real content only: no fake reviews, ratings or numbers.",
     "- Every button works: WhatsApp, call, map and social links open the right place.",
+    "- Fonts are self-hosted (next/font or local files), never loaded from fonts.googleapis.com.",
+    "- Analytics: no session replay or recording; nothing that tracks visitors before they agree.",
+    "- Sign-up forms ask for age and refuse under-13s; newsletter emails carry an unsubscribe link and the business's postal address.",
+    "- Paid subscriptions state the price, renewal and how to cancel right next to the pay button.",
+    "- If users can upload images, add a takedown contact and tell the client to register a DMCA agent.",
   ];
   return out.filter((l) => l !== null).join("\n").replace(/\n{3,}/g, "\n\n");
 }

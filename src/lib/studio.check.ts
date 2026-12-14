@@ -24,4 +24,5 @@ assert.deepEqual(bad.answers, { map: "MG Road" });
 const good = { ...EMPTY_ORDER, service: "store", theme: THEMES[5].id, backups: [THEMES[1].id], vibes: ["Calm"], love: ["#ffffff"], answers: { instagram: "@a" }, features: ["instagram"] };
 assert.deepEqual(cleanOrder(JSON.parse(JSON.stringify(good))), good);
 assert.match(buildPrompt(good, "https://x.test/start#b=abc"), /## See it live\nOpen the client's exact choices, with the live preview: https:\/\/x.test\/start#b=abc/);
+assert.match(p, /Fonts are self-hosted/);
 console.log("ok", p.length, "chars");
