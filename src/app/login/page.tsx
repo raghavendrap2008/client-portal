@@ -1,6 +1,6 @@
 "use client";
 
-import { createBrowserClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import Link from "next/link";
 import { Mark } from "@/components/top-bar";
@@ -16,10 +16,11 @@ export default function Login() {
   async function send(e: React.FormEvent) {
     e.preventDefault();
     setState("sending");
-    const db = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+    // implicit flow: the emailed link carries the session itself, so it works in whichever browser opens it (Gmail's own included)
+    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { flowType: "implicit", persistSession: false } });
     const { error } = await db.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${location.origin}/auth/callback` },
+      options: { emailRedirectTo: `${location.origin}/auth/done` },
     });
     if (error) { setError(error.message); setState("error"); } else setState("sent");
   }
