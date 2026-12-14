@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import Link from "next/link";
 import { Mark } from "@/components/top-bar";
+import { WineArt } from "@/components/wine-art";
 import { OWNER } from "@/lib/studio";
 import { WEBSITE_STEPS } from "@/lib/steps";
 
@@ -27,7 +28,8 @@ export default function Login() {
 
   return (
     <div className="grid flex-1 lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <WineArt />
+      <aside className="relative hidden overflow-hidden bg-wine p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <Link href="/" className="flex items-center gap-2.5 font-semibold"><span className="rounded-lg ring-1 ring-white/20"><Mark /></span>{OWNER.name}<span className="font-normal text-stone-400">· Client portal</span></Link>
         <div className="rise max-w-sm rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10" aria-hidden>
           <p className="eyebrow !text-stone-400">Your website</p>

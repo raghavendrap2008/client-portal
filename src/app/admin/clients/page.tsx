@@ -17,7 +17,7 @@ export default async function Clients() {
         {all.map((p) => (
           <li key={p.id}>
             <Link href={`/admin/${p.id}`} className="card group flex items-center gap-4 transition hover:-translate-y-0.5 hover:shadow-lg">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink font-display text-lg font-semibold text-white" aria-hidden>{p.business.charAt(0).toUpperCase()}</span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-wine font-display text-lg font-semibold text-white" aria-hidden>{p.business.charAt(0).toUpperCase()}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{p.business}</span>
                 <span className="block truncate text-sm text-muted">{p.client_name} · {p.client_email}</span>

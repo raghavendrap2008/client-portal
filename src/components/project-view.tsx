@@ -105,7 +105,7 @@ export function Updates({ updates }: { updates: Update[] }) {
         <ol className="relative mt-5 ml-1.5 border-l border-line">
           {updates.map((u, i) => (
             <li key={u.id} className="relative pb-6 pl-6 last:pb-0">
-              <span className={`absolute -left-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-white ${i === 0 ? "bg-ink" : "bg-stone-300"}`} aria-hidden />
+              <span className={`absolute -left-[5px] top-1.5 size-2.5 rounded-full ring-4 ring-white ${i === 0 ? "bg-wine" : "bg-stone-300"}`} aria-hidden />
               <time className="eyebrow" dateTime={u.created_at}>
                 {new Date(u.created_at).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" })}
               </time>
@@ -135,7 +135,7 @@ function Ring({ pct }: { pct: number }) {
 export function ProjectHeader({ p, steps }: { p: Project; steps: Step[] }) {
   const next = steps.find((s) => s.status === "doing") ?? steps.find((s) => s.status === "todo");
   return (
-    <header className="rise flex flex-col gap-6 rounded-3xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+    <header className="rise flex flex-col gap-6 rounded-3xl bg-wine p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
       <div className="flex flex-col gap-2">
         <p className="eyebrow !text-stone-400">{p.client_name}</p>
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{p.business}</h1>

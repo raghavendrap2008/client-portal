@@ -17,7 +17,7 @@ export default function Help() {
 
       <section className="grid gap-3 sm:grid-cols-2">
         <a href={waLink("Hi, I have a question about my website project.")} target="_blank" rel="noopener noreferrer" className="card flex items-center gap-3 !p-5 transition hover:-translate-y-0.5">
-          <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-done"><Icon name="whatsapp" className="size-5" /></span>
+          <span className="grid size-11 place-items-center rounded-xl bg-wine-soft text-done"><Icon name="whatsapp" className="size-5" /></span>
           <span><span className="block font-semibold">WhatsApp {OWNER.name}</span><span className="text-sm text-muted">Usually replies within a few hours</span></span>
         </a>
         <a href={`tel:+${OWNER.waNumber}`} className="card flex items-center gap-3 !p-5 transition hover:-translate-y-0.5">

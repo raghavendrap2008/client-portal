@@ -3,11 +3,12 @@ import Link from "next/link";
 import { OWNER } from "@/lib/studio";
 import { Icon, type IconName } from "@/components/studio/icons";
 import { NavLinks } from "@/components/nav-links";
+import { WineArt } from "@/components/wine-art";
 
 /** The R mark, the same as on the studio pages. */
 export function Mark() {
   return (
-    <span className="grid size-8 place-items-center rounded-lg bg-ink text-white" style={{ fontFamily: "var(--font-fraunces), serif", fontWeight: 600, fontSize: "1.1rem" }} aria-hidden>
+    <span className="grid size-8 place-items-center rounded-lg bg-wine text-white" style={{ fontFamily: "var(--font-fraunces), serif", fontWeight: 600, fontSize: "1.1rem" }} aria-hidden>
       {OWNER.name[0]}
     </span>
   );
@@ -19,6 +20,7 @@ export type NavItem = { href: string; label: string; icon: IconName; external?: 
 export function AppShell({ email, admin, nav, children }: { email: string; admin?: boolean; nav: NavItem[]; children: React.ReactNode }) {
   return (
     <>
+      <WineArt />
       <header className="sticky top-0 z-20 border-b border-line bg-paper">
         <div className="flex h-16 items-center justify-between gap-4 px-5 lg:px-8">
           <Link href="/portal" className="flex min-w-0 items-center gap-2.5 font-semibold">

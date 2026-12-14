@@ -12,11 +12,11 @@ export function NavLinks({ items, variant }: { items: NavItem[]; variant: "side"
   return items.map((it) => {
     const on = !it.external && active(it.href);
     const cls = variant === "side"
-      ? `flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${on ? "bg-white text-ink shadow-sm ring-1 ring-line" : "text-muted hover:bg-white/70 hover:text-ink"}`
-      : `flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${on ? "text-ink" : "text-muted"}`;
+      ? `flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${on ? "bg-wine-soft text-wine" : "text-muted hover:bg-wine-soft/60 hover:text-ink"}`
+      : `flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${on ? "text-wine" : "text-muted"}`;
     const body = (
       <>
-        <span className={variant === "tab" && on ? "grid h-7 w-12 place-items-center rounded-full bg-ink text-white" : "grid h-7 w-7 place-items-center"}>
+        <span className={variant === "tab" && on ? "grid h-7 w-12 place-items-center rounded-full bg-wine text-white" : "grid h-7 w-7 place-items-center"}>
           <Icon name={it.icon} className="size-5" />
         </span>
         <span className="truncate">{it.label}</span>

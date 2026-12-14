@@ -32,6 +32,6 @@ export default async function Domains() {
 }
 
 function Pill({ label, status }: { label: string; status?: "todo" | "doing" | "done" }) {
-  const tone = status === "done" ? "bg-emerald-50 text-done" : status === "doing" ? "bg-amber-50 text-amber-800" : "bg-stone-100 text-muted";
+  const tone = status === "done" ? "bg-wine-soft text-done" : status === "doing" ? "bg-amber-50 text-amber-800" : "bg-stone-100 text-muted";
   return <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${tone}`}>{label}: {status ? LABEL[status] : "—"}</span>;
 }
