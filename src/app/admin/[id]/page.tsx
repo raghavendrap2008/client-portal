@@ -3,12 +3,11 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase";
 import { LABEL, type Project, type Step, type Update } from "@/lib/steps";
 import { Checklist, ProjectHeader, Timeline, Updates } from "@/components/project-view";
-import { TopBar } from "@/components/top-bar";
 import { addUpdate, saveSite, setStatus } from "../actions";
 
 export default async function ProjectAdmin({ params }: PageProps<"/admin/[id]">) {
   const { id } = await params;
-  const { db, user } = await requireAdmin();
+  const { db } = await requireAdmin();
   const [{ data: p }, { data: steps }, { data: updates }] = await Promise.all([
     db.from("projects").select("*").eq("id", id).maybeSingle(),
     db.from("steps").select("*").eq("project_id", id).order("sort"),
@@ -31,10 +30,8 @@ export default async function ProjectAdmin({ params }: PageProps<"/admin/[id]">)
   );
 
   return (
-    <>
-      <TopBar email={user.email ?? ""} admin />
-      <main className="wrap flex flex-col gap-6 py-10">
-        <Link href="/admin" className="link w-fit text-sm">← All clients</Link>
+      <main className="wrap flex flex-col gap-6 py-8">
+        <Link href="/admin/clients" className="link w-fit text-sm">← All clients</Link>
         <ProjectHeader p={p as Project} steps={all} />
         <p className="text-sm text-muted">Client signs in with <b>{(p as Project).client_email}</b></p>
 
@@ -61,6 +58,5 @@ export default async function ProjectAdmin({ params }: PageProps<"/admin/[id]">)
         </form>
         <Updates updates={(updates ?? []) as Update[]} />
       </main>
-    </>
   );
 }
