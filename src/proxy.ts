@@ -14,8 +14,8 @@ export async function proxy(req: NextRequest) {
       },
     },
   });
-  const { data } = await db.auth.getUser();
-  if (!data.user) return NextResponse.redirect(new URL("/login", req.url));
+  const { data } = await db.auth.getClaims();
+  if (!data?.claims) return NextResponse.redirect(new URL("/login", req.url));
   return res;
 }
 

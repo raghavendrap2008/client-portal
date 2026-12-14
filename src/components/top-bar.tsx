@@ -19,7 +19,7 @@ export type NavItem = { href: string; label: string; icon: IconName; external?: 
 export function AppShell({ email, admin, nav, children }: { email: string; admin?: boolean; nav: NavItem[]; children: React.ReactNode }) {
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper">
         <div className="flex h-16 items-center justify-between gap-4 px-5 lg:px-8">
           <Link href="/portal" className="flex min-w-0 items-center gap-2.5 font-semibold">
             <Mark />
@@ -38,7 +38,7 @@ export function AppShell({ email, admin, nav, children }: { email: string; admin
         </nav>
         <div className="min-w-0 flex-1 pb-24 lg:pb-0">{children}</div>
       </div>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
           <NavLinks items={nav} variant="tab" />
         </div>

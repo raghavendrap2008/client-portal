@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -18,14 +19,16 @@ export async function supabase() {
   });
 }
 
-/** The signed-in user and whether they run the portal; sends visitors to /login. */
-export async function requireUser() {
+/** The signed-in user and whether they run the portal; sends visitors to /login.
+ *  cache(): the layout and the page share one check per request. getClaims verifies the signed token
+ *  (locally when the project uses signing keys), instead of a round trip to the auth server each time. */
+export const requireUser = cache(async () => {
   const db = await supabase();
-  const { data } = await db.auth.getUser();
-  if (!data.user) redirect("/login");
+  const { data } = await db.auth.getClaims();
+  if (!data?.claims) redirect("/login");
   const { data: admin } = await db.rpc("is_admin");
-  return { db, user: data.user, isAdmin: admin === true };
-}
+  return { db, user: { email: data.claims.email as string | undefined }, isAdmin: admin === true };
+});
 
 export async function requireAdmin() {
   const s = await requireUser();
