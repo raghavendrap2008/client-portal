@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/craft";
 import { createProject } from "../actions";
 
 export default function NewProject() {
@@ -12,7 +13,7 @@ export default function NewProject() {
         <Field name="business" label="Business name" />
         <Field name="client_email" label="Client's email (they sign in with it)" type="email" />
         <Field name="site_url" label="Website link (optional)" required={false} />
-        <button className="btn-primary h-12">Create project</button>
+        <SubmitButton className="btn-primary h-12" done="Created">Create project</SubmitButton>
       </form>
     </main>
   );

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ViewTransition, createContext, startTransition, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
+import { GlidePill, LiquidHeart, lastPoint } from "@/components/craft";
 import { ThemePreview } from "./theme-preview";
 import { SitePreview } from "./site-preview";
 import {
@@ -273,8 +274,15 @@ function BusinessStep({ o, set }: StepProps) {
 
 function DesignStep({ o, set }: StepProps) {
   const [filter, setFilter] = useState("all");
+  const [q, setQ] = useState("");
   const [shown, setShown] = useState(PAGE);
-  const list = useMemo(() => (filter === "all" ? THEMES : THEMES.filter((t) => t.tags.includes(filter))), [filter]);
+  const list = useMemo(() => {
+    const k = q.trim().toLowerCase();
+    const byTag = filter === "all" ? THEMES : THEMES.filter((t) => t.tags.includes(filter));
+    if (!k) return byTag;
+    const words = [k, ...(COLOUR_WORDS[k] ?? [])];
+    return byTag.filter((t) => { const hay = `${t.name} ${t.tags.join(" ")} ${t.palette.tags.join(" ")}`.toLowerCase(); return words.some((w) => hay.includes(w)); });
+  }, [filter, q]);
   // In a transition, so the chosen card flies into the live preview.
   const choose = (id: string) => startTransition(() => { set("theme", o.theme === id ? "" : id); if (o.backups.includes(id)) set("backups", o.backups.filter((x) => x !== id)); });
   const like = (id: string) => { if (id !== o.theme) set("backups", toggle(o.backups, id, 3)); };
@@ -301,12 +309,15 @@ function DesignStep({ o, set }: StepProps) {
   return (
     <>
       <Head title={<>Choose your <span className="s-grad-text">look</span></>} sub={`${THEMES.length} themes. Tap one to make it yours, and tap the heart on up to three more you also like.`} />
-      <div className="b-filters" style={{ ...idx(2), marginTop: "1.6rem" }} role="group" aria-label="Filter themes">
+      <div className="b-filters" style={{ ...idx(2), marginTop: "1.6rem" }} role="group" aria-label="Filter themes" data-glide="chip">
+        <ThemeSearch q={q} setQ={(v) => { setQ(v); setShown(PAGE); }} />
         <button type="button" className="chip chip--sm b-surprise" onClick={(e) => { ripple(e); surprise(); }} disabled={!!spin}><Icon name="sparkle" /> Surprise me</button>
         {THEME_FILTERS.map(([id, name]) => (
           <button type="button" key={id} className="chip chip--sm" aria-pressed={filter === id} onClick={() => { setFilter(id); setShown(PAGE); }}>{name}</button>
         ))}
+        <GlidePill kind="chip" />
       </div>
+      {!list.length && <p className="b-none" role="status">No theme matches &ldquo;{q.trim()}&rdquo;. Try a colour or mood, like gold, green, dark or calm.</p>}
       <div className="b-themes" key={filter}>
         {list.slice(0, shown).map((t, i) => {
           const pick = o.theme === t.id ? "main" : o.backups.includes(t.id) ? "backup" : undefined;
@@ -326,7 +337,7 @@ function DesignStep({ o, set }: StepProps) {
                 <span style={{ display: "flex", gap: ".25rem" }}>{[t.palette.bg, t.palette.accent, t.palette.accent2, t.palette.ink].map((c, j) => <i key={j} style={{ background: c }} />)}</span>
                 <button type="button" className="b-heart" onClick={() => like(t.id)} aria-pressed={pick === "backup"} aria-label={`Also like ${t.name}`}
                   style={{ width: "2.75rem", height: "2.75rem", display: "grid", placeItems: "center", marginBlock: "-.7rem", color: pick === "backup" ? "#ff5a6e" : "var(--muted)" }}>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill={pick === "backup" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11Z" /></svg>
+                  <LiquidHeart on={pick === "backup"} />
                 </button>
               </div>
             </ThemeCard>
@@ -535,14 +546,52 @@ function Burst() {
   return <div className="b-burst" aria-hidden>{bits.map((b, i) => <i key={i} style={{ "--x": b.x, "--y": b.y, "--rot": b.rot, "--c": b.c } as CSSProperties} />)}</div>;
 }
 
+/** Plain colour words, for theme names that say emerald or ruby rather than green or red. */
+const COLOUR_WORDS: Record<string, string[]> = {
+  green: ["emerald", "sage", "mint", "lime", "jungle", "pistachio"],
+  blue: ["ocean", "ice", "cloud", "lagoon", "sky", "electric", "teal"],
+  red: ["ruby", "carbon red", "ember", "coral"],
+  pink: ["rose", "blush", "peach"],
+  yellow: ["butter", "mango", "marigold", "saffron", "gold"],
+  orange: ["saffron", "marigold", "mango", "ember", "terracotta", "peach", "coral"],
+  brown: ["espresso", "clay", "sand", "terracotta", "stone"],
+  white: ["ivory", "snow", "paper", "linen", "cloud", "champagne"],
+  black: ["midnight", "obsidian", "noir", "graphite", "carbon"],
+};
+
+/** Search expand: a round button that opens into a field and narrows the 180 themes as you type. */
+function ThemeSearch({ q, setQ }: { q: string; setQ: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const toggle = () => {
+    const on = !open;
+    setOpen(on);
+    if (on) input.current?.focus({ preventScroll: true }); // inside the tap, so a phone opens its keyboard
+    else setQ("");
+  };
+  return (
+    <div className={`cr-search${open ? " is-open" : ""}`}>
+      <div className="cr-search__field">
+        <button type="button" className="cr-search__btn" aria-expanded={open} aria-controls="theme-q" aria-label={open ? "Close theme search" : "Search themes"} onClick={toggle}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12.6 12.6 17 17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        </button>
+        <input ref={input} id="theme-q" className="cr-search__in" type="search" placeholder="Gold, green, calm…" aria-label="Search themes by name, colour or mood" autoComplete="off"
+          value={q} tabIndex={open ? 0 : -1} onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); if (e.key === "Escape") { e.stopPropagation(); setOpen(false); setQ(""); } }} />
+      </div>
+    </div>
+  );
+}
+
 type Device = "desktop" | "phone";
 
 function DeviceToggle({ device, set }: { device: Device; set: (d: Device) => void }) {
   return (
-    <div className="b-dev" role="group" aria-label="Preview size">
+    <div className="b-dev" role="group" aria-label="Preview size" data-glide="dev">
       {(["desktop", "phone"] as const).map((d) => (
         <button key={d} type="button" aria-pressed={device === d} onClick={() => startTransition(() => set(d))}>{d === "desktop" ? "Desktop" : "Phone"}</button>
       ))}
+      <GlidePill kind="dev" />
     </div>
   );
 }
@@ -595,7 +644,11 @@ function PreviewDialog({ o, open, close }: { o: Order; open: boolean; close: () 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // origin-aware: the preview grows out of the spot that was tapped, and shrinks back into it
+      if (lastPoint.x >= 0) { d.style.setProperty("--ox", `${lastPoint.x - d.offsetLeft}px`); d.style.setProperty("--oy", `${lastPoint.y - d.offsetTop}px`); }
+    }
     if (!open && d.open) d.close();
   }, [open]);
   return (

@@ -59,3 +59,54 @@ body { background: var(--color-paper); color: var(--color-ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Craft motions (components/craft.tsx) ---------- */
+:root { --cr-spring: cubic-bezier(.22, 1.35, .36, 1); --cr-out: cubic-bezier(.2, .9, .25, 1); }
+
+/* Glide: the indicator craft.tsx places with --x --y --w --h; the items sit above it */
+[data-glide]:not([data-glide="side"]) { position: relative; }
+[data-glide] > :not(.cr-glide) { position: relative; z-index: 1; }
+.cr-glide { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0;
+  translate: var(--x, 0) var(--y, 0); width: var(--w, 0); height: var(--h, 0);
+  transition: translate .42s var(--cr-spring), width .42s var(--cr-spring), height .42s var(--cr-spring), opacity .2s; }
+.cr-glide.is-on { opacity: 1; }
+.cr-glide.no-move { transition: opacity .2s; }
+/* portal sidebar and phone tab bar */
+.cr-glide--side { border-radius: .75rem; background: var(--color-wine-soft); }
+[data-glide]:has(> .cr-glide--side) > [aria-current="page"] { background: transparent; }
+.cr-glide--tab { border-radius: 999px; background: var(--color-wine); }
+[data-glide]:has(> .cr-glide--tab) [aria-current="page"] [data-glide-box] { background: transparent; }
+
+/* Button to progress */
+.cr-prog { position: relative; overflow: hidden; isolation: isolate; }
+.cr-prog__fill { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: rgb(255 255 255 / .22);
+  transform: scaleX(0); transform-origin: left; transition: transform .45s var(--cr-out), opacity .3s; }
+.cr-prog__ok { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .45rem;
+  opacity: 0; translate: 0 6px; pointer-events: none; transition: opacity .25s, translate .35s var(--cr-spring); }
+.cr-prog__ok svg { width: 1.1rem; height: 1.1rem; }
+.cr-prog__ok path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .4s var(--cr-out) .1s; }
+.cr-prog.is-wait { opacity: 1 !important; }
+.cr-prog.is-wait .cr-prog__fill { transform: scaleX(.85); transition-duration: 2.4s; }
+.cr-prog.is-fill .cr-prog__fill { transform: scaleX(1); }
+.cr-prog.is-done { color: transparent; }
+.cr-prog.is-done .cr-prog__fill { opacity: 0; }
+.cr-prog.is-done .cr-prog__ok { opacity: 1; translate: 0 0; color: #fff; }
+.cr-prog.is-done .cr-prog__ok path { stroke-dashoffset: 0; }
+
+/* Hold to confirm */
+.cr-hold { position: relative; overflow: hidden; isolation: isolate; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: scale .2s var(--cr-spring); }
+.cr-hold__fill { position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / .28); transform: scaleX(0); transform-origin: left; transition: transform .25s var(--cr-out); }
+.cr-hold.is-held { scale: .97; }
+.cr-hold.is-held .cr-hold__fill { transform: scaleX(1); transition: transform var(--hold, 1.2s) linear; }
+
+/* Skeleton handoff: the placeholder shimmers, then the page arrives softly out of a short blur */
+.cr-skel { background: linear-gradient(100deg, rgb(110 31 51 / .05) 30%, rgb(110 31 51 / .1) 50%, rgb(110 31 51 / .05) 70%) 0 0 / 220% 100%; animation: cr-shimmer 1.3s linear infinite; }
+@keyframes cr-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+[data-shell] > main:not([aria-busy]) { animation: cr-handoff .45s var(--cr-out) both; }
+[data-shell] > main[aria-busy] { animation: cr-handoff .25s ease-out both; }
+@keyframes cr-handoff { from { opacity: 0; filter: blur(6px); translate: 0 6px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-glide, .cr-prog__fill, .cr-prog__ok { transition-duration: 0s !important; }
+  .cr-skel { animation: none; }
+}

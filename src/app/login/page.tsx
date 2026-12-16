@@ -69,7 +69,8 @@ export default function Login() {
               <form onSubmit={send} className="mt-8 flex flex-col gap-3">
                 <label htmlFor="email" className="text-sm font-medium">Email</label>
                 <input id="email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="input" />
-                <button disabled={state === "sending"} className="btn-primary h-12">
+                <button disabled={state === "sending"} className={`btn-primary h-12 cr-prog${state === "sending" ? " is-wait" : ""}`}>
+                  <span className="cr-prog__fill" aria-hidden="true" />
                   {state === "sending" ? "Sending…" : "Email me a sign-in link"}
                 </button>
                 {state === "error" && <p role="alert" className="text-sm text-red-700">{error}</p>}

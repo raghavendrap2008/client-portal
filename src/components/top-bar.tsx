@@ -35,13 +35,13 @@ export function AppShell({ email, admin, nav, children }: { email: string; admin
         </div>
       </header>
       <div className="flex flex-1">
-        <nav aria-label="Main" className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col gap-1 border-r border-line p-4 lg:flex">
+        <nav aria-label="Main" data-glide="side" className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 flex-col gap-1 border-r border-line p-4 lg:flex">
           <NavLinks items={nav} variant="side" />
         </nav>
-        <div className="min-w-0 flex-1 pb-24 lg:pb-0">{children}</div>
+        <div className="min-w-0 flex-1 pb-24 lg:pb-0" data-shell>{children}</div>
       </div>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <div className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
+        <div className="mx-auto grid max-w-lg" data-glide="tab" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
           <NavLinks items={nav} variant="tab" />
         </div>
       </nav>

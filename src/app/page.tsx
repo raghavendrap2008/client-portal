@@ -69,7 +69,7 @@ export default function Home() {
           <nav className="s-nav__links" aria-label="Main">
             <a href="#try">Try it</a><a href="#work">Work</a><a href="#services">Services</a><a href="#faq">Questions</a><Link href="/portal">Client login</Link>
           </nav>
-          <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn">Start your project</Link>
+          <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn" data-magnetic>Start your project</Link>
         </div>
         <div className="s-progress" aria-hidden />
       </header>
@@ -89,7 +89,7 @@ export default function Home() {
                 I&apos;m {OWNER.name}. Pick a service, choose from 180 designs, tell me your taste, and send it to my WhatsApp. I build it exactly that way.
               </p>
               <div className="s-ctas s-rise" style={{ "--d": "1s" } as React.CSSProperties}>
-                <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn">Start your project <Icon name="arrow" /></Link>
+                <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn" data-magnetic>Start your project <Icon name="arrow" /></Link>
                 <a href={waLink(HELLO)} className="s-btn s-btn--ghost" target="_blank" rel="noopener"><Icon name="whatsapp" /> {OWNER.phoneShown}</a>
               </div>
               <div className="s-proof s-rise" style={{ "--d": "1.15s" } as React.CSSProperties}>
@@ -150,7 +150,7 @@ export default function Home() {
             </div>
             <div className="s-work">
               {WORK.map((w, i) => (
-                <a className="s-shot" href={w.href} target="_blank" rel="noopener" data-reveal style={{ "--i": i } as React.CSSProperties} key={w.href}>
+                <a className="s-shot" data-tilt href={w.href} target="_blank" rel="noopener" data-reveal style={{ "--i": i } as React.CSSProperties} key={w.href}>
                   <div className="s-shot__frame"><img src={w.img} alt={`${w.name} website home page`} loading="lazy" width={960} height={3000} /><span className="s-shot__hint">Hover to scroll the site</span></div>
                   <div className="s-shot__bar"><div><b>{w.name}</b><br /><span>{w.line}</span></div><span className="s-shot__go"><Icon name="arrow" /></span></div>
                   <div className="s-shot__facts">{w.facts.map((f) => <span key={f}><Icon name="check" />{f}</span>)}</div>
@@ -233,7 +233,7 @@ export default function Home() {
               <h2 className="s-display s-h2" style={{ marginTop: "1rem" }}>Tell me your taste.<br /><span className="s-grad-text">I&apos;ll build it.</span></h2>
               <p className="s-lead" style={{ marginInline: "auto" }}>Your choices arrive on my WhatsApp as one clear brief, so nothing gets lost.</p>
               <div className="s-ctas">
-                <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn">Start your project <Icon name="arrow" /></Link>
+                <Link href="/start" transitionTypes={["nav-forward"]} className="s-btn" data-magnetic>Start your project <Icon name="arrow" /></Link>
                 <a href={waLink(HELLO)} className="s-btn s-btn--wa" target="_blank" rel="noopener"><Icon name="whatsapp" /> Message me</a>
               </div>
             </div>

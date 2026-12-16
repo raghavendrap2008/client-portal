@@ -22,14 +22,14 @@ export function TryName() {
       <label className="try__field">
         <span className="sr-only">Your business name</span>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Type your business name" autoComplete="organization" />
-        <Link href={href} transitionTypes={["nav-forward"]} className="s-btn">Start with this look <Icon name="arrow" /></Link>
+        <Link href={href} transitionTypes={["nav-forward"]} className="s-btn" data-magnetic>Start with this look <Icon name="arrow" /></Link>
       </label>
       <div className="try__grid" role="radiogroup" aria-label="Pick a look">
         {LOOKS.map(([theme, hero], i) => {
           const o: Order = { ...EMPTY_ORDER, business: shown, industry: "", theme, hero, motion: "smooth", features: ["wa-float", "reviews", "map"] };
           const t = THEMES.find((x) => x.id === theme)!;
           return (
-            <button type="button" role="radio" aria-checked={pick === theme} key={theme} className="try__card" data-reveal style={{ "--i": i % 3 } as React.CSSProperties} onClick={() => setPick(theme)}>
+            <button type="button" role="radio" aria-checked={pick === theme} key={theme} className="try__card" data-tilt data-reveal style={{ "--i": i % 3 } as React.CSSProperties} onClick={() => setPick(theme)}>
               <SitePreview o={o} />
               <span className="try__name">{t.name}<i><Icon name="check" /></i></span>
             </button>

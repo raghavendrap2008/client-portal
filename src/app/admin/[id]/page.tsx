@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase";
 import { LABEL, type Project, type Step, type Update } from "@/lib/steps";
 import { Checklist, ProjectHeader, Timeline, Updates } from "@/components/project-view";
+import { HoldButton, SubmitButton } from "@/components/craft";
 import { addUpdate, deleteProject, saveSite, setStatus } from "../actions";
 
 export default async function ProjectAdmin({ params }: PageProps<"/admin/[id]">) {
@@ -41,7 +42,7 @@ export default async function ProjectAdmin({ params }: PageProps<"/admin/[id]">)
             Website link
             <input name="site_url" defaultValue={(p as Project).site_url ?? ""} className="input font-normal" />
           </label>
-          <button className="btn-primary h-11">Save link</button>
+          <SubmitButton className="btn-primary h-11">Save link</SubmitButton>
         </form>
 
         <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -54,17 +55,17 @@ export default async function ProjectAdmin({ params }: PageProps<"/admin/[id]">)
           <label htmlFor="body" className="font-display text-xl font-semibold">Post an update</label>
           <textarea id="body" name="body" rows={3} required className="input h-auto py-3"
             placeholder="Example: The home page design is ready for your review." />
-          <button className="btn-primary h-11 w-fit px-5">Post update</button>
+          <SubmitButton className="btn-primary h-11 w-fit px-5" done="Posted">Post update</SubmitButton>
         </form>
         <Updates updates={(updates ?? []) as Update[]} />
 
-        {/* Two taps on purpose: open, then confirm. */}
+        {/* Open, then press and hold to delete: a slip of the finger cannot remove a project. */}
         <details className="card text-sm">
           <summary className="cursor-pointer font-medium text-red-700">Delete this project</summary>
           <form action={deleteProject} className="mt-3 flex flex-col gap-3">
             <input type="hidden" name="project" value={id} />
             <p className="text-muted">This removes the project, its checklist and its updates for good. Use it for duplicates or test projects.</p>
-            <button className="h-11 w-fit rounded-xl bg-red-700 px-5 font-semibold text-white">Yes, delete {(p as Project).business}</button>
+            <HoldButton className="h-11 w-fit rounded-xl bg-red-700 px-5 font-semibold text-white">Hold to delete {(p as Project).business}</HoldButton>
           </form>
         </details>
       </main>

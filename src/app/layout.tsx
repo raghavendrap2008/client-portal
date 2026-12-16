@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Fraunces, Geist, Instrument_Serif, Playfair_Display, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { WaDirect } from "@/components/wa-direct";
+import { Craft } from "@/components/craft";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${fraunces.variable} ${space.variable} ${playfair.variable} ${bricolage.variable} ${instrument.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">{children}<WaDirect /></body>
+      <body className="min-h-full flex flex-col font-sans">{children}<WaDirect /><Craft /></body>
     </html>
   );
 }
