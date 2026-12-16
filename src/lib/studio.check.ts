@@ -26,3 +26,13 @@ assert.deepEqual(cleanOrder(JSON.parse(JSON.stringify(good))), good);
 assert.match(buildPrompt(good, "https://x.test/start#b=abc"), /## See it live\nOpen the client's exact choices, with the live preview: https:\/\/x.test\/start#b=abc/);
 assert.match(p, /Fonts are self-hosted/);
 console.log("ok", p.length, "chars");
+
+// WhatsApp goes straight to the chat on each kind of device
+import { waTarget } from "./wa.ts";
+{
+  const wa = "https://wa.me/919845451199?text=Hi%20there";
+  assert.match(waTarget(wa, "Mozilla/5.0 (Linux; Android 14) Mobile")!.href, /^intent:\/\/send\?phone=919845451199&text=Hi%20there#Intent;scheme=whatsapp;package=com\.whatsapp;S\.browser_fallback_url=https%3A%2F%2Fwa\.me/);
+  assert.equal(waTarget(wa, "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)")!.href, wa);
+  assert.deepEqual(waTarget(wa, "Mozilla/5.0 (Windows NT 10.0)"), { href: "https://web.whatsapp.com/send?phone=919845451199&text=Hi%20there", here: false });
+  assert.equal(waTarget("https://example.com/x", "Android"), null);
+}
